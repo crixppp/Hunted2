@@ -207,10 +207,8 @@ main {
   grid-template-columns: 1.08fr 1fr;
   gap: 60px;
 }
-.hero-copy > .eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.hero-copy h1 {
+  margin-top: 0;
 }
 .small-cross {
   font-family: var(--sans);
@@ -333,13 +331,13 @@ h1 span {
   letter-spacing: 0.5px;
 }
 .console-intro {
-  margin: 24px 0 28px;
+  margin: 0 0 24px;
 }
 .console-intro h2 {
   font-size: 29px;
   letter-spacing: -1px;
   font-weight: 500;
-  margin-bottom: 8px;
+  margin-bottom: 0;
 }
 .console-intro p {
   font-size: 12px;
@@ -500,7 +498,7 @@ h1 span {
   margin: 0 -28px;
   padding: 17px 28px;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
 }
 .console-footer > span {
@@ -962,14 +960,10 @@ h1 span {
   color: var(--acid);
   letter-spacing: 3px;
 }
-.countdown-shell > p {
-  font-size: 13px;
-  color: var(--muted);
-}
 .signal-track {
   height: 3px;
   background: var(--raised);
-  margin-top: 36px;
+  margin-top: 24px;
   overflow: hidden;
 }
 .signal-track > div {
@@ -1084,17 +1078,9 @@ h1 span {
   text-align: center;
   padding-top: 16px;
 }
-.result-mark {
-  font-size: 70px;
-  color: var(--orange);
-  margin-top: 26px;
-}
 .results-screen h1 {
   font-size: 84px;
   margin: 20px 0;
-}
-.results-screen.winner .result-mark {
-  color: var(--acid);
 }
 .result-stats {
   display: grid;
@@ -1156,7 +1142,7 @@ dialog::backdrop {
 }
 .dialog-header {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   margin-bottom: 20px;
 }
@@ -1343,7 +1329,7 @@ dialog h2 {
     font-size: 13px;
   }
   .console-intro {
-    margin: 22px 0;
+    margin: 0 0 24px;
   }
 }
 @media (max-width: 760px) {
@@ -1379,7 +1365,7 @@ dialog h2 {
   }
   .hero-copy h1 {
     font-size: clamp(66px, 12.8vw, 100px);
-    margin: 22px 0 20px;
+    margin: 0 0 20px;
   }
   .hero-copy > .eyebrow {
     font-size: 8px;

@@ -47,12 +47,12 @@ test('home, modes, manual and settings work without layout overflow', async ({ p
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'STAY QUIET. STAY HIDDEN.' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Classic THE ORIGINAL' })).toBeVisible();
-  await page.getByRole('button', { name: 'Blitz FAST & RELENTLESS' }).click();
+  await expect(page.getByRole('heading', { name: 'HUNTED 2', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Classic', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Blitz', exact: true }).click();
   await expect(page.locator('#mode-panic')).toHaveText('PANIC AT 03:00');
   await expect(page.locator('[data-mode=blitz]')).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'Field manual' }).click();
+  await page.getByRole('button', { name: 'Rules', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).not.toBeVisible();
@@ -97,7 +97,7 @@ test('prey gets one interval, hiding time, recurring cues, recovery and results'
   await page.locator('#start').click();
   await expect(page.locator('#game-phase')).toHaveText('HIDING PHASE');
   await page.clock.fastForward(30000);
-  await expect(page.locator('#game-phase')).toHaveText('BLITZ / LIVE');
+  await expect(page.locator('#game-phase')).toHaveText('HUNTING');
   await page.clock.fastForward(30000);
   await expect(page.locator('#cue-count')).toHaveText('01');
   await page.reload();
@@ -147,7 +147,7 @@ test('panic and winner state recover from a persisted hunt', async ({ page }) =>
   await expect(page.locator('#cue-count')).toHaveText('04');
   await page.locator('#finish').click();
   await page.locator('[data-confirm]').click();
-  await expect(page.locator('#result-eyebrow')).toHaveText('LAST PREY STANDING');
+  await expect(page.locator('#results-title')).toHaveText('You won');
   await expect(page.locator('#personal-best')).toContainText('NEW PERSONAL BEST');
 });
 test('offline kit reloads setup and a running timer with a query string', async ({

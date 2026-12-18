@@ -6,7 +6,6 @@ export const MODES = Object.freeze({
     max: 90,
     panicAfter: 300,
     decay: 2,
-    description: 'The original hunt. A slow burn into chaos.',
   },
   blitz: {
     name: 'Blitz',
@@ -14,7 +13,6 @@ export const MODES = Object.freeze({
     max: 45,
     panicAfter: 180,
     decay: 3,
-    description: 'Shorter intervals. Nowhere to settle.',
   },
   endurance: {
     name: 'Endurance',
@@ -22,7 +20,6 @@ export const MODES = Object.freeze({
     max: 120,
     panicAfter: 480,
     decay: 2,
-    description: 'Play the long game. Keep your nerve.',
   },
 });
 export const VERSION = 1;

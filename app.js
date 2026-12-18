@@ -109,7 +109,7 @@ function setMode(name) {
   document.querySelectorAll('[data-mode-name]').forEach((el) => {
     el.textContent = MODES[name].name.toUpperCase();
   });
-  text('mode-description', MODES[name].description);
+  text('mode-description', `${MODES[name].min}–${MODES[name].max}s cue intervals`);
   text('mode-panic', `PANIC AT ${formatTime(MODES[name].panicAfter)}`);
   text('interval-range', `${MODES[name].min}–${MODES[name].max} SEC`);
 }
@@ -150,24 +150,24 @@ $('dialog').addEventListener('close', () => {
 
 function manual() {
   openDialog(
-    'The rules of survival.',
+    'Rules',
     `<ol class="manual-list">
     <li><b>Set your boundaries.</b>Gather four or more players in a familiar space. Agree on a safe play area and a stop word. Walk only. Keep stairs, roads and hazards out of play.</li>
     <li><b>Choose one hunter.</b>Use Set up a hunt to enter names and select someone at random. Everyone else is prey. A blindfold is optional; use it only in a clear, supervised space.</li>
     <li><b>Prepare every phone.</b>Each prey selects the same mode, rolls an interval, tests their cue, and taps Start. The hunter counts 30 seconds while the prey hide.</li>
-    <li><b>Your signal gives you away.</b>At zero, your phone sounds and vibrates, then counts down again. Intervals shrink every minute. Panic mode makes cues relentless.</li>
-    <li><b>Stay silent. Stay in the game.</b>You're out if caught, speaking, running, or deliberately touching the hunter. Tap I've been caught to end your timer. Last prey standing wins.</li>
-    </ol><p class="dialog-note">Keep the app visible and the phone unlocked. Mobile browsers can suspend sound and timers in the background. Phones run independently; this app does not connect players or track their location.</p><button class="primary" data-dismiss style="margin-top:20px">Understood. Stay hidden.</button>`,
+    <li><b>Sound cues.</b>At zero, your phone sounds and vibrates, then counts down again. Intervals shrink every minute. Panic mode reduces intervals to one second or less.</li>
+    <li><b>Elimination.</b>You're out if caught, speaking, running, or deliberately touching the hunter. Tap I've been caught to end your timer. Last prey standing wins.</li>
+    </ol><p class="dialog-note">Keep the app visible and the phone unlocked. Mobile browsers can suspend sound and timers in the background. Phones run independently; this app does not connect players or track their location.</p><button class="primary" data-dismiss style="margin-top:20px">Close</button>`,
   );
 }
 $('rules').addEventListener('click', manual);
 $('mode-info').addEventListener('click', () =>
   openDialog(
-    'Pick your pressure.',
+    'Game modes',
     Object.entries(MODES)
       .map(
         ([, m]) =>
-          `<div class="mode-details"><h3>${m.name}</h3><p>${m.description}<br>Roll ${m.min}–${m.max}s · Panic after ${formatTime(m.panicAfter)} · Intervals shorten ${m.decay}s per minute.</p></div>`,
+          `<div class="mode-details"><h3>${m.name}</h3><p>Roll ${m.min}–${m.max}s · Panic after ${formatTime(m.panicAfter)} · Intervals shorten ${m.decay}s per minute.</p></div>`,
       )
       .join('') +
       '<p class="dialog-note">Every mode gives you 30 seconds to hide. Normal intervals never drop below 3 seconds. Panic begins at 1 second between cues and builds toward 0.4 seconds.</p>',
@@ -175,7 +175,7 @@ $('mode-info').addEventListener('click', () =>
 );
 $('settings').addEventListener('click', () => {
   openDialog(
-    'Tune your equipment.',
+    'Settings',
     `<div class="setting-row"><label for="volume">Cue volume<small>Also adjust your phone's media volume.</small></label><input id="volume" type="range" min="0.1" max="1" step="0.1" value="${settings.volume}"></div><div class="setting-row"><label for="vibration">Vibration<small>On supported devices. iPhone browsers may not vibrate.</small></label><input id="vibration" type="checkbox" ${settings.vibration ? 'checked' : ''}></div><div class="setting-row"><label for="effects">Visual effects<small>Radar animation and a subtle cue highlight.</small></label><input id="effects" type="checkbox" ${settings.effects ? 'checked' : ''}></div><p class="dialog-note">Everything stays on your device. No accounts, analytics, location requests or remote game servers.</p><button class="secondary" id="settings-test" style="margin-top:18px">Test sound cue ♪</button>`,
   );
   ['volume', 'vibration', 'effects'].forEach((id) =>
@@ -192,7 +192,7 @@ function goHome() {
   if (session) {
     openDialog(
       'Leave the hunt?',
-      '<p class="dialog-copy">This ends your timer and records you as caught. Your group’s other timers will keep running.</p><div class="dialog-actions"><button class="secondary" data-dismiss>Keep hiding</button><button class="primary" data-confirm>End my hunt</button></div>',
+      '<p class="dialog-copy">This stops your timer and records you as caught.</p><div class="dialog-actions"><button class="secondary" data-dismiss>Cancel</button><button class="primary" data-confirm>End timer</button></div>',
       () => endRound(false),
     );
     return;
@@ -246,7 +246,8 @@ function renderRoster() {
 }
 function resetSelection() {
   text('hunter-number', '?');
-  text('hunter-result', 'Everyone is a suspect.');
+  text('hunter-result', '');
+  $('hunter-result').hidden = true;
   $('host-continue').hidden = true;
   $('choose-hunter').hidden = false;
   $('wheel-rotor').style.transition = 'none';
@@ -287,7 +288,8 @@ $('choose-hunter').addEventListener('click', async () => {
   rotation += 360 * 5 + (selected * 360) / players.length;
   $('wheel-rotor').style.transition = `transform ${duration}ms cubic-bezier(.15,.7,.15,1)`;
   $('wheel-rotor').style.transform = `rotate(${rotation}deg)`;
-  text('hunter-result', 'Fate is deciding…');
+  $('hunter-result').hidden = false;
+  text('hunter-result', 'Choosing…');
   audio.unlock();
   await delay(duration);
   chosenHunter = players[selected].trim() || `Player ${selected + 1}`;
@@ -312,8 +314,8 @@ $('host-continue').addEventListener('click', () => {
 });
 $('hunter-done').addEventListener('click', () => {
   openDialog(
-    'You are the hunter.',
-    '<p class="dialog-copy">Wait until all prey have tested their cues. Count to 30 while they hide. Walk, listen, and find them. You don’t need a timer on this phone.</p><button class="primary" data-dismiss>Ready. Let the hunt begin.</button>',
+    'Hunter instructions',
+    '<p class="dialog-copy">Wait until all prey have tested their cues. Count to 30 while they hide, then start searching. You don’t need a timer on this phone.</p><button class="primary" data-dismiss>Close</button>',
   );
 });
 $('share').addEventListener('click', async () => {
@@ -323,18 +325,18 @@ $('share').addEventListener('click', async () => {
   try {
     if (navigator.share)
       await navigator.share({
-        title: 'Hunted 2 — Get ready to hide',
+        title: 'Hunted 2',
         text: `Open the ${MODES[mode].name} prey setup on your phone.`,
         url: url.href,
       });
     else if (navigator.clipboard) {
       await navigator.clipboard.writeText(url.href);
-      toast('Prey setup link copied. Share it with your group.');
+      toast('Setup link copied.');
     } else throw new Error('No clipboard');
   } catch (error) {
     if (error.name !== 'AbortError') {
       openDialog(
-        'Share your setup.',
+        'Share setup',
         `<p class="dialog-copy">Copy this link and send it to your prey. It selects the same mode on their phone.</p><input id="share-url" aria-label="Prey setup link" readonly style="width:100%;padding:12px;background:var(--bg);color:var(--acid);border:1px solid var(--line)">`,
       );
       $('share-url').value = url.href;
@@ -348,7 +350,7 @@ function preparePrey() {
   rolling = false;
   $('roll-display').textContent = '--:--';
   $('roll-display').setAttribute('aria-label', 'Interval not assigned');
-  text('roll-message', 'One roll. Live with the result.');
+  text('roll-message', 'Roll once or use 30 seconds.');
   $('roll').disabled = false;
   $('quick').disabled = false;
   $('start').disabled = true;
@@ -361,7 +363,7 @@ function assign(seconds) {
   assigned = seconds;
   text('roll-display', formatTime(seconds));
   $('roll-display').setAttribute('aria-label', `Assigned interval: ${seconds} seconds`);
-  text('roll-message', 'Interval locked. The clock is on your side. For now.');
+  text('roll-message', 'Interval locked.');
   $('roll').disabled = true;
   $('quick').disabled = true;
   $('start').disabled = false;
@@ -397,11 +399,12 @@ async function testCue() {
       ? 'Cue played. Check that you heard it.'
       : 'Audio unavailable. Try again with media volume up.',
   );
-  toast(
-    played
-      ? 'Cue played. Make sure you can hear it before starting.'
-      : 'Sound is blocked. Check your browser and media volume.',
-  );
+  if ($('dialog').open)
+    toast(
+      played
+        ? 'Cue played. Check that you heard it.'
+        : 'Sound is blocked. Check your browser and media volume.',
+    );
 }
 $('test-audio').addEventListener('click', testCue);
 function cue(kind = 'cue') {
@@ -493,31 +496,9 @@ function tick() {
   const view = snapshot(session, now);
   const phase = view.hiding ? 'hiding' : view.panic ? 'panic' : 'hunting';
   if (phase !== lastPhase) {
-    text(
-      'game-title',
-      view.hiding
-        ? 'HIDE. THE HUNTER IS COUNTING.'
-        : view.panic
-          ? 'PANIC MODE. NOWHERE IS SAFE.'
-          : 'THE HUNT IS ON. STAY SILENT.',
-    );
-    text(
-      'game-phase',
-      view.hiding
-        ? 'HIDING PHASE'
-        : view.panic
-          ? 'PANIC ACTIVE'
-          : `${MODES[session.mode].name.toUpperCase()} / LIVE`,
-    );
-    text('countdown-label', view.hiding ? 'TIME TO DISAPPEAR' : 'NEXT SIGNAL IN');
-    text(
-      'game-instruction',
-      view.hiding
-        ? 'Find your spot. Stay silent.'
-        : view.panic
-          ? 'Every second gives you away.'
-          : 'Listen for footsteps. Watch the clock.',
-    );
+    text('game-title', MODES[session.mode].name.toUpperCase());
+    text('game-phase', view.hiding ? 'HIDING PHASE' : view.panic ? 'PANIC ACTIVE' : 'HUNTING');
+    text('countdown-label', view.hiding ? 'HIDE FOR' : 'NEXT CUE IN');
     text('panic-metric-label', view.panic ? 'CUE INTERVAL' : 'PANIC IN');
     document.body.classList.toggle('panic', view.panic);
     lastPhase = phase;
@@ -536,7 +517,7 @@ function tick() {
 $('resume-audio').addEventListener('click', async () => {
   await audio.unlock();
   updateSoundStatus();
-  if (audio.ready) toast('Sound restored. The hunt never stopped.');
+  if (audio.ready) toast('Sound enabled.');
   else toast('Audio is still blocked. Check your browser settings.');
 });
 
@@ -544,7 +525,7 @@ function confirmEnd(winner) {
   if (!session) return;
   openDialog(
     winner ? 'Last prey standing?' : 'Caught by the hunter?',
-    `<p class="dialog-copy">${winner ? 'Confirm with your group that you are the last prey. Finish this round and save your survival time.' : 'Your timer will stop and your survival time will be saved. There’s no going back into this round.'}</p><div class="dialog-actions"><button class="secondary" data-dismiss>Keep hiding</button><button class="primary" data-confirm>${winner ? 'Claim survival' : 'I’m out. End my timer.'}</button></div>`,
+    `<p class="dialog-copy">${winner ? 'Confirm with your group that you are the last prey.' : 'This stops your timer and saves your survival time.'}</p><div class="dialog-actions"><button class="secondary" data-dismiss>Cancel</button><button class="primary" data-confirm>${winner ? 'Finish round' : 'End timer'}</button></div>`,
     () => endRound(winner),
   );
 }
@@ -561,17 +542,7 @@ function endRound(winner) {
   releaseWakeLock();
   clearTimeout(cueTimeout);
   document.body.classList.remove('panic', 'warning', 'cue-pulse');
-  $('screen-results').classList.toggle('winner', winner);
-  $('results-title').innerHTML = winner
-    ? 'Still here.<br><span>Still hidden.</span>'
-    : 'You were<br><span>found.</span>';
-  text('result-eyebrow', winner ? 'LAST PREY STANDING' : 'TRANSMISSION ENDED');
-  text(
-    'result-message',
-    winner
-      ? 'The hunter had a chance. You had better hiding spots.'
-      : 'The silence was good while it lasted.',
-  );
+  text('results-title', winner ? 'You won' : 'Caught');
   text('result-time', formatTime(round.seconds));
   text('result-cues', String(round.cues).padStart(2, '0'));
   const storedBest = read(KEY.best, {});
@@ -608,7 +579,7 @@ window.addEventListener('pageshow', () => {
   }
 });
 function connectionStatus() {
-  text('connection', navigator.onLine ? 'SYSTEM ONLINE' : 'OFFLINE / READY');
+  text('connection', navigator.onLine ? 'ONLINE' : 'OFFLINE');
   $('connection').parentElement.classList.toggle('offline', !navigator.onLine);
 }
 window.addEventListener('online', connectionStatus);
@@ -625,7 +596,7 @@ $('install').addEventListener('click', async () => {
     return;
   }
   openDialog(
-    'Take the hunt offline.',
+    'Install app',
     '<p class="dialog-copy">Open this app once while online, then install it on your phone.</p><ol class="manual-list"><li><b>iPhone / iPad</b>Open in Safari. Tap Share, then Add to Home Screen.</li><li><b>Android / Chrome</b>Open the browser menu and choose Install app or Add to Home screen.</li><li><b>Desktop</b>Use the install icon in the address bar, if your browser supports it.</li></ol><p class="dialog-note">Wait for the “Offline kit ready” message before going offline. Game timers, sound cues and rules all work without an internet connection.</p>',
   );
 });
@@ -643,7 +614,7 @@ async function setupOffline() {
       worker?.addEventListener('statechange', () => {
         if (worker.state === 'installed') {
           if (navigator.serviceWorker.controller) offer();
-          else toast('Offline kit ready. The hunt can go anywhere.');
+          else toast('Offline kit ready.');
         }
       });
     });

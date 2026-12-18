@@ -1,6 +1,6 @@
 # Hunted 2
 
-**Stay quiet. Stay hidden.** A remastered phone companion for live-action hide-and-seek, created by Sam Gilliot.
+A phone companion for live-action hide-and-seek, created by Sam Gilliot.
 
 **[Play Hunted 2](https://crixppp.github.io/Hunted2/)** · [Original Hunted](https://github.com/crixppp/hunted)
 
@@ -27,7 +27,7 @@ All modes include 30 seconds to hide. Normal intervals have a 3-second minimum. 
 
 Keep the app visible and the phone unlocked. The app requests a screen wake lock when supported; otherwise keep the screen awake yourself. Browsers and operating systems can suspend background timers or sound, and an installed web app cannot bypass those restrictions. Test audio on every phone before playing. Vibration is best-effort and generally unavailable in iPhone browsers.
 
-Open the app online and wait for **Offline kit ready**. Then use **Install app**, Safari’s **Share → Add to Home Screen**, or Chrome’s **Install app** menu. The game, fonts, synthesized sounds and field manual work offline after caching. An active hunt recovers its elapsed time after a reload; tap **Enable sound cues** to restore audio permission. A suspended page resumes with at most one catch-up cue, never a backlog. Saved hunts expire after 24 hours.
+Open the app online and wait for **Offline kit ready**. Then use **Install app**, Safari’s **Share → Add to Home Screen**, or Chrome’s **Install app** menu. The game, fonts, synthesized sounds and rules work offline after caching. An active hunt recovers its elapsed time after a reload; tap **Enable sound cues** to restore audio permission. A suspended page resumes with at most one catch-up cue, never a backlog. Saved hunts expire after 24 hours.
 
 Updates are downloaded in the background and offered between hunts. Accept **Update & reload** when ready. An active hunt is not automatically reloaded.
 

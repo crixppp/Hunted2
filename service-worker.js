@@ -1,5 +1,5 @@
 const CACHE_PREFIX = `hunted2:${self.registration.scope}:`;
-const CACHE_NAME = `${CACHE_PREFIX}v2.0.2`;
+const CACHE_NAME = `${CACHE_PREFIX}v2.0.3`;
 const urls = [
   './',
   'index.html',

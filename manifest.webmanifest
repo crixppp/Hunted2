@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Hunted 2",
   "short_name": "Hunted 2",
-  "description": "Stay quiet. Stay hidden. A live-action survival game for you and your friends.",
+  "description": "A live-action hide-and-seek game with timed sound cues.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
