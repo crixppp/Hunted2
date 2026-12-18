@@ -1,5 +1,48 @@
 import { test, expect } from '@playwright/test';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
 const sessionKey = 'hunted2.session.v1';
+
+test('offline updates fetch fresh app files despite a long-lived HTTP cache', async ({ page }) => {
+  const worker = await readFile(new URL('../../service-worker.js', import.meta.url), 'utf8');
+  let release = 1;
+  const server = createServer((req, res) => {
+    if (req.url === '/service-worker.js') {
+      res.writeHead(200, { 'Content-Type': 'text/javascript', 'Cache-Control': 'no-cache' });
+      res.end(worker.replace(/v\d+\.\d+\.\d+/, `test-release-${release}`));
+    } else {
+      res.writeHead(200, { 'Content-Type': 'text/html', 'Cache-Control': 'public, max-age=3600' });
+      res.end(
+        `<h1>Release ${release}</h1><script>navigator.serviceWorker.register('./service-worker.js')</script>`,
+      );
+    }
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    await page.goto(`http://127.0.0.1:${server.address().port}/`);
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    release = 2;
+    await page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update());
+    await expect
+      .poll(() =>
+        page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration()).waiting),
+      )
+      .toBe(true);
+    await page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.getRegistration();
+      const changed = new Promise((resolve) =>
+        navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }),
+      );
+      registration.waiting.postMessage({ type: 'ACTIVATE_UPDATE' });
+      await changed;
+    });
+    await page.reload();
+    await expect(page.getByRole('heading')).toHaveText('Release 2');
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
 test('home, modes, manual and settings work without layout overflow', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));

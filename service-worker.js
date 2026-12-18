@@ -1,5 +1,5 @@
 const CACHE_PREFIX = `hunted2:${self.registration.scope}:`;
-const CACHE_NAME = `${CACHE_PREFIX}v2.0.1`;
+const CACHE_NAME = `${CACHE_PREFIX}v2.0.2`;
 const urls = [
   './',
   'index.html',
@@ -19,7 +19,12 @@ const urls = [
   'assets/mono.ttf',
 ].map((path) => new URL(path, self.registration.scope).href);
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(urls)));
+  // A newly installed kit must bypass the browser's still-fresh HTTP cache.
+  event.waitUntil(
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(urls.map((url) => new Request(url, { cache: 'reload' })))),
+  );
 });
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'ACTIVATE_UPDATE') self.skipWaiting();
