@@ -149,6 +149,70 @@
             <span id="mode-description">15–90s cue intervals</span
             ><span id="mode-panic">PANIC AT 05:00</span>
           </div>
+          <details class="game-options" id="game-options">
+            <summary>Game settings</summary>
+            <form id="game-settings">
+              <div class="config-grid">
+                <label
+                  >Hiding time (sec)<input
+                    id="hide-seconds"
+                    type="number"
+                    min="0"
+                    max="120"
+                    step="1"
+                    value="30"
+                    required
+                /></label>
+                <label
+                  >Panic after (min)<input
+                    id="panic-after"
+                    type="number"
+                    min="1"
+                    max="30"
+                    step="1"
+                    value="5"
+                    required
+                /></label>
+                <label
+                  >Minimum interval (sec)<input
+                    id="interval-min"
+                    type="number"
+                    min="3"
+                    max="120"
+                    step="1"
+                    value="15"
+                    required
+                /></label>
+                <label
+                  >Maximum interval (sec)<input
+                    id="interval-max"
+                    type="number"
+                    min="3"
+                    max="120"
+                    step="1"
+                    value="90"
+                    required
+                /></label>
+                <label class="config-wide"
+                  >Round limit (min, 0 = off)<input
+                    id="round-limit"
+                    type="number"
+                    min="0"
+                    max="60"
+                    step="1"
+                    value="0"
+                    required
+                /></label>
+              </div>
+              <p id="config-error" class="form-error" role="status" hidden></p>
+              <div class="button-row">
+                <button class="secondary" id="apply-settings" type="submit">Apply</button
+                ><button class="secondary" id="reset-game-settings" type="button">
+                  Reset preset
+                </button>
+              </div>
+            </form>
+          </details>
           <p class="eyebrow role-label">YOUR ROLE</p>
           <button class="role-card host-card" id="host">
             <span class="role-icon" aria-hidden="true">✛</span
@@ -229,23 +293,37 @@
             </li>
             <li>
               <span>02</span>
-              <p>
-                Prey roll an interval, test their audio, and tap Start. Everyone gets 30 seconds to
-                hide.
-              </p>
+              <p>Prey roll an interval, test their audio, then start their timer before hiding.</p>
             </li>
             <li>
               <span>03</span>
               <p>
-                The hunter counts 30 seconds, then starts searching. The last prey standing wins.
+                The hunter waits for the hiding time, then starts searching. Last prey standing
+                wins; at the round deadline, all remaining prey win.
               </p>
             </li>
           </ol>
+          <p id="briefing-config" class="small muted"></p>
+          <div class="shared-schedule">
+            <label for="start-delay">Shared start</label>
+            <div class="button-row">
+              <select id="start-delay">
+                <option value="0">Individual starts</option>
+                <option value="120">In 2 minutes</option>
+                <option value="300">In 5 minutes</option>
+                <option value="600">In 10 minutes</option></select
+              ><button id="set-shared-start" class="secondary" type="button">Set</button>
+            </div>
+            <p id="scheduled-status" class="small muted" role="status">
+              Each player starts their own hiding countdown.
+            </p>
+          </div>
           <button class="secondary" id="share">
-            Share the prey setup link <span aria-hidden="true">↗</span>
+            Share setup / QR <span aria-hidden="true">↗</span>
           </button>
           <p class="small muted">
-            The link shares your mode. Timers run independently on each phone.
+            Shares settings and the scheduled start. Use a shared start for a common deadline. No
+            live connection between phones.
           </p>
         </div>
         <button class="primary" id="briefing-prey">I'm prey on this phone →</button
@@ -259,6 +337,8 @@
         <p class="flow-description">
           Time between sound cues. Your interval shortens as the game continues.
         </p>
+        <p id="prey-config" class="small muted setup-summary"></p>
+        <p id="shared-start-notice" class="shared-start-notice" hidden></p>
         <div class="panel interval-panel">
           <div class="panel-label">
             <span class="eyebrow">CUE INTERVAL</span
@@ -318,6 +398,9 @@
             <span id="panic-metric-label">PANIC IN</span><strong id="panic-left">05:00</strong>
           </div>
         </div>
+        <p id="round-remaining" class="round-remaining" hidden>
+          ROUND LEFT <strong id="round-left">00:00</strong>
+        </p>
         <div class="device-status">
           <span id="sound-status"><i></i> SOUND READY</span
           ><span id="wake-status"><i></i> KEEP SCREEN ON</span>
@@ -334,6 +417,7 @@
         aria-labelledby="results-title"
       >
         <h1 id="results-title">Caught</h1>
+        <p id="result-reason" class="small muted" hidden></p>
         <div class="panel result-stats">
           <div><span>TIME SURVIVED</span><strong id="result-time">00:00</strong></div>
           <div><span>CUES SENT</span><strong id="result-cues">00</strong></div>

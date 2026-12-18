@@ -6,8 +6,14 @@ import {
   formatTime,
   advance,
   snapshot,
+  configFor,
+  isCustom,
+  rulesKey,
 } from './engine.js';
 import { CueAudio } from './audio.js';
+import { parseSetup, setupLink } from './setup.js';
+import { qrcode } from './vendor/qrcode-generator.js';
+import { vibratePhase } from './haptics.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = {
@@ -15,6 +21,7 @@ const KEY = {
   settings: 'hunted2.settings.v1',
   roster: 'hunted2.roster.v1',
   best: 'hunted2.best.v1',
+  game: 'hunted2.game.v1',
 };
 const audio = new CueAudio();
 let storageWarning = false;
@@ -62,6 +69,8 @@ let players =
       )
     : ['Player 1', 'Player 2', 'Player 3', 'Player 4'];
 let mode = 'classic';
+let gameConfig = configFor(mode);
+let scheduledStart = null;
 let assigned = null;
 let screen = 'home';
 let session = null;
@@ -98,21 +107,97 @@ function show(name) {
   $('update-banner').hidden = !waitingWorker || !!session;
 }
 
-function setMode(name) {
+function setMode(name, overrides = {}) {
   if (!Object.hasOwn(MODES, name)) return;
   mode = name;
+  gameConfig = configFor(name, overrides);
   document.querySelectorAll('[data-mode]').forEach((button) => {
     const selected = button.dataset.mode === name;
     button.classList.toggle('selected', selected);
     button.setAttribute('aria-pressed', String(selected));
   });
   document.querySelectorAll('[data-mode-name]').forEach((el) => {
-    el.textContent = MODES[name].name.toUpperCase();
+    el.textContent = modeName().toUpperCase();
   });
-  text('mode-description', `${MODES[name].min}–${MODES[name].max}s cue intervals`);
-  text('mode-panic', `PANIC AT ${formatTime(MODES[name].panicAfter)}`);
-  text('interval-range', `${MODES[name].min}–${MODES[name].max} SEC`);
+  text(
+    'mode-description',
+    `${gameConfig.min}–${gameConfig.max}s cue intervals${isCustom(mode, gameConfig) ? ' · Custom' : ''}`,
+  );
+  text('mode-panic', `PANIC AT ${formatTime(gameConfig.panicAfter)}`);
+  text('interval-range', `${gameConfig.min}–${gameConfig.max} SEC`);
+  $('hide-seconds').value = gameConfig.hideSeconds;
+  $('panic-after').value = gameConfig.panicAfter / 60;
+  $('interval-min').value = gameConfig.min;
+  $('interval-max').value = gameConfig.max;
+  $('round-limit').value = gameConfig.roundSeconds / 60;
+  $('config-error').hidden = true;
+  write(KEY.game, { mode, config: gameConfig });
+  updateSetupCopy();
 }
+function modeName() {
+  return MODES[mode].name + (isCustom(mode, gameConfig) ? ' · Custom' : '');
+}
+function configSummary() {
+  return `${gameConfig.hideSeconds}s to hide · ${gameConfig.min}–${gameConfig.max}s cues · Panic ${formatTime(gameConfig.panicAfter)}${gameConfig.roundSeconds ? ` · Limit ${formatTime(gameConfig.roundSeconds)}` : ''}`;
+}
+function startTimeLabel() {
+  return new Date(scheduledStart).toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+}
+function updateSetupCopy() {
+  text('briefing-config', configSummary());
+  text('prey-config', configSummary());
+  text(
+    'start',
+    scheduledStart ? 'Ready for shared start →' : `Start · ${gameConfig.hideSeconds}s to hide →`,
+  );
+  text(
+    'scheduled-status',
+    scheduledStart
+      ? `Hiding starts at ${startTimeLabel()}. Set automatic time on every phone.`
+      : 'Each player starts their own hiding countdown.',
+  );
+  $('shared-start-notice').hidden = !scheduledStart;
+  if (scheduledStart)
+    text(
+      'shared-start-notice',
+      scheduledStart <= Date.now()
+        ? 'This shared start has passed. Ask the host for a new setup link.'
+        : `Hiding starts at ${startTimeLabel()}. Tap Ready before then. Use automatic device time.`,
+    );
+}
+$('game-settings').addEventListener('submit', (event) => {
+  event.preventDefault();
+  try {
+    setMode(mode, {
+      hideSeconds: Number($('hide-seconds').value),
+      min: Number($('interval-min').value),
+      max: Number($('interval-max').value),
+      panicAfter: Number($('panic-after').value) * 60,
+      roundSeconds: Number($('round-limit').value) * 60,
+    });
+    $('game-options').open = false;
+    toast('Game settings applied.');
+  } catch {
+    text(
+      'config-error',
+      'Use whole numbers within the shown limits. Minimum interval must not exceed maximum.',
+    );
+    $('config-error').hidden = false;
+  }
+});
+$('reset-game-settings').addEventListener('click', () => {
+  setMode(mode);
+  toast('Preset restored.');
+});
+$('set-shared-start').addEventListener('click', () => {
+  const delaySeconds = Number($('start-delay').value);
+  scheduledStart = delaySeconds ? Date.now() + delaySeconds * 1000 : null;
+  updateSetupCopy();
+});
 
 function openDialog(title, html, action = null) {
   dialogReturnFocus = document.activeElement;
@@ -154,9 +239,9 @@ function manual() {
     `<ol class="manual-list">
     <li><b>Set your boundaries.</b>Gather four or more players in a familiar space. Agree on a safe play area and a stop word. Walk only. Keep stairs, roads and hazards out of play.</li>
     <li><b>Choose one hunter.</b>Use Set up a hunt to enter names and select someone at random. Everyone else is prey. A blindfold is optional; use it only in a clear, supervised space.</li>
-    <li><b>Prepare every phone.</b>Each prey selects the same mode, rolls an interval, tests their cue, and taps Start. The hunter counts 30 seconds while the prey hide.</li>
-    <li><b>Sound cues.</b>At zero, your phone sounds and vibrates, then counts down again. Intervals shrink every minute. Panic mode reduces intervals to one second or less.</li>
-    <li><b>Elimination.</b>You're out if caught, speaking, running, or deliberately touching the hunter. Tap I've been caught to end your timer. Last prey standing wins.</li>
+    <li><b>Prepare every phone.</b>Use the host's setup link or QR for matching settings. Each prey rolls an interval, tests their cue, and starts their timer. With a shared start, tap Ready before the scheduled time. The hunter waits for the configured hiding time.</li>
+    <li><b>Sound cues.</b>At zero, your phone sounds and vibrates, then counts down again. Intervals shrink every minute. Panic mode gradually reaches one-second intervals over two minutes, then continues toward 0.4 seconds.</li>
+    <li><b>Elimination.</b>You're out if caught, speaking, running, or deliberately touching the hunter. Tap I've been caught to end your timer. Last prey standing wins; if a round limit is set, all remaining prey win at the deadline.</li>
     </ol><p class="dialog-note">Keep the app visible and the phone unlocked. Mobile browsers can suspend sound and timers in the background. Phones run independently; this app does not connect players or track their location.</p><button class="primary" data-dismiss style="margin-top:20px">Close</button>`,
   );
 }
@@ -170,7 +255,7 @@ $('mode-info').addEventListener('click', () =>
           `<div class="mode-details"><h3>${m.name}</h3><p>Roll ${m.min}–${m.max}s · Panic after ${formatTime(m.panicAfter)} · Intervals shorten ${m.decay}s per minute.</p></div>`,
       )
       .join('') +
-      '<p class="dialog-note">Every mode gives you 30 seconds to hide. Normal intervals never drop below 3 seconds. Panic begins at 1 second between cues and builds toward 0.4 seconds.</p>',
+      '<p class="dialog-note">These are preset values; Game settings can override them. Normal intervals stay at or above 3 seconds. Panic gradually shortens the interval to 1 second over 2 minutes, then toward 0.4 seconds over 7 minutes.</p>',
   ),
 );
 $('settings').addEventListener('click', () => {
@@ -204,9 +289,13 @@ $('home').addEventListener('click', goHome);
 document
   .querySelectorAll('[data-back]')
   .forEach((button) => button.addEventListener('click', goHome));
-document
-  .querySelectorAll('[data-mode]')
-  .forEach((button) => button.addEventListener('click', () => setMode(button.dataset.mode)));
+document.querySelectorAll('[data-mode]').forEach((button) =>
+  button.addEventListener('click', () => {
+    scheduledStart = null;
+    $('start-delay').value = '0';
+    setMode(button.dataset.mode);
+  }),
+);
 
 function renderRoster() {
   $('roster').replaceChildren();
@@ -315,34 +404,55 @@ $('host-continue').addEventListener('click', () => {
 $('hunter-done').addEventListener('click', () => {
   openDialog(
     'Hunter instructions',
-    '<p class="dialog-copy">Wait until all prey have tested their cues. Count to 30 while they hide, then start searching. You don’t need a timer on this phone.</p><button class="primary" data-dismiss>Close</button>',
+    `<p class="dialog-copy">Wait until all prey have tested their cues.${scheduledStart ? ` Hiding starts at ${startTimeLabel()}.` : ''} Allow ${gameConfig.hideSeconds} seconds to hide before searching.${gameConfig.roundSeconds ? ` The hunt lasts ${formatTime(gameConfig.roundSeconds)}; remaining prey win at the deadline.` : ''}</p><button class="primary" data-dismiss>Close</button>`,
   );
 });
-$('share').addEventListener('click', async () => {
-  const url = new URL('./', location.href);
-  url.searchParams.set('mode', mode);
-  url.searchParams.set('role', 'prey');
-  try {
-    if (navigator.share)
-      await navigator.share({
-        title: 'Hunted 2',
-        text: `Open the ${MODES[mode].name} prey setup on your phone.`,
-        url: url.href,
-      });
-    else if (navigator.clipboard) {
-      await navigator.clipboard.writeText(url.href);
-      toast('Setup link copied.');
-    } else throw new Error('No clipboard');
-  } catch (error) {
-    if (error.name !== 'AbortError') {
-      openDialog(
-        'Share setup',
-        `<p class="dialog-copy">Copy this link and send it to your prey. It selects the same mode on their phone.</p><input id="share-url" aria-label="Prey setup link" readonly style="width:100%;padding:12px;background:var(--bg);color:var(--acid);border:1px solid var(--line)">`,
-      );
-      $('share-url').value = url.href;
-      $('share-url').select();
-    }
+$('share').addEventListener('click', () => {
+  if (scheduledStart && scheduledStart <= Date.now()) {
+    toast('Set a new shared start before sharing.');
+    return;
   }
+  const url = setupLink(location.href, mode, gameConfig, scheduledStart).href;
+  openDialog(
+    'Share setup',
+    '<canvas id="setup-qr" aria-label="Scan this QR code to open the prey setup"></canvas><p class="small muted" id="qr-summary"></p><input id="share-url" aria-label="Prey setup link" readonly class="share-url"><div class="dialog-actions"><button class="secondary" id="copy-setup">Copy link</button><button class="secondary" id="native-share">Share</button></div>',
+  );
+  $('share-url').value = url;
+  text('qr-summary', configSummary() + (scheduledStart ? ` · Starts ${startTimeLabel()}` : ''));
+  const qr = qrcode(0, 'M');
+  qr.addData(url);
+  qr.make();
+  const count = qr.getModuleCount(),
+    scale = 5,
+    margin = 4;
+  const canvas = $('setup-qr');
+  canvas.width = canvas.height = (count + margin * 2) * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#000';
+  for (let row = 0; row < count; row++)
+    for (let col = 0; col < count; col++)
+      if (qr.isDark(row, col))
+        ctx.fillRect((col + margin) * scale, (row + margin) * scale, scale, scale);
+  $('copy-setup').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      toast('Setup link copied.');
+    } catch {
+      $('share-url').focus();
+      $('share-url').select();
+      toast('Select and copy the setup link.');
+    }
+  });
+  $('native-share').hidden = !navigator.share;
+  $('native-share').addEventListener('click', async () => {
+    try {
+      await navigator.share({ title: 'Hunted 2', url });
+    } catch (error) {
+      if (error.name !== 'AbortError') toast('Use Copy link to share this setup.');
+    }
+  });
 });
 
 function preparePrey() {
@@ -350,10 +460,17 @@ function preparePrey() {
   rolling = false;
   $('roll-display').textContent = '--:--';
   $('roll-display').setAttribute('aria-label', 'Interval not assigned');
-  text('roll-message', 'Roll once or use 30 seconds.');
+  text(
+    'roll-message',
+    gameConfig.min <= 30 && gameConfig.max >= 30
+      ? 'Roll once or use 30 seconds.'
+      : 'Roll once to set your interval.',
+  );
   $('roll').disabled = false;
   $('quick').disabled = false;
   $('start').disabled = true;
+  updateSetupCopy();
+  $('quick').hidden = gameConfig.min > 30 || gameConfig.max < 30;
   text('audio-test-status', 'Test before you hide.');
   show('prey');
 }
@@ -373,12 +490,12 @@ $('roll').addEventListener('click', async () => {
   rolling = true;
   $('roll').disabled = true;
   $('quick').disabled = true;
-  const chosen = randomInt(MODES[mode].min, MODES[mode].max, random);
+  const chosen = randomInt(gameConfig.min, gameConfig.max, random);
   $('roll-display').classList.add('rolling');
   $('roll-display').setAttribute('aria-live', 'off');
   if (!reducedMotion()) {
     for (let i = 0; i < 15; i++) {
-      text('roll-display', formatTime(randomInt(MODES[mode].min, MODES[mode].max, random)));
+      text('roll-display', formatTime(randomInt(gameConfig.min, gameConfig.max, random)));
       await delay(55 + i * 5);
     }
   }
@@ -407,13 +524,9 @@ async function testCue() {
     );
 }
 $('test-audio').addEventListener('click', testCue);
-function cue(kind = 'cue') {
+function cue(kind = 'cue', vibration = 'cue') {
   const played = audio.play(kind, settings.volume);
-  if (settings.vibration && navigator.vibrate) {
-    try {
-      navigator.vibrate(kind === 'panic' ? [80, 50, 120] : 100);
-    } catch {}
-  }
+  vibratePhase(vibration, settings.vibration);
   if (!reducedMotion()) {
     document.body.classList.add('cue-pulse');
     clearTimeout(cueTimeout);
@@ -470,9 +583,24 @@ function releaseWakeLock() {
 
 $('start').addEventListener('click', async () => {
   if (assigned === null || session) return;
+  if (scheduledStart && scheduledStart <= Date.now()) {
+    updateSetupCopy();
+    toast('Shared start has passed. Ask the host for a new link.');
+    return;
+  }
   $('start').disabled = true;
   await audio.unlock();
-  session = createSession(mode, assigned);
+  // A slow permission prompt must not quietly turn a missed shared start into an individual start.
+  if (scheduledStart && scheduledStart <= Date.now()) {
+    $('start').disabled = false;
+    updateSetupCopy();
+    toast('Shared start has passed. Ask the host for a new link.');
+    return;
+  }
+  session = createSession(mode, assigned, Date.now(), {
+    config: gameConfig,
+    startAt: scheduledStart ?? undefined,
+  });
   write(KEY.session, session);
   beginGame();
 });
@@ -484,21 +612,45 @@ function beginGame() {
   requestWakeLock();
   clearInterval(loop);
   tick();
-  loop = setInterval(tick, 100);
+  if (session) loop = setInterval(tick, 100);
 }
 function tick() {
   if (!session || document.visibilityState !== 'visible') return;
   const now = Date.now();
   const events = advance(session, now);
+  if (events.finished) {
+    endRound(true, true);
+    return;
+  }
   if (events.changed) write(KEY.session, session);
-  if (document.visibilityState === 'visible' && (events.cue || events.panic))
-    cue(events.panic ? 'panic' : 'cue');
+  if (events.cue)
+    cue(events.panic ? 'panic' : 'cue', events.panic ? 'panic' : events.hide ? 'hunt' : 'cue');
+  else if (events.panic || events.hide)
+    vibratePhase(events.panic ? 'panic' : 'hunt', settings.vibration);
   const view = snapshot(session, now);
-  const phase = view.hiding ? 'hiding' : view.panic ? 'panic' : 'hunting';
+  const phase = view.scheduled
+    ? 'scheduled'
+    : view.hiding
+      ? 'hiding'
+      : view.panic
+        ? 'panic'
+        : 'hunting';
   if (phase !== lastPhase) {
-    text('game-title', MODES[session.mode].name.toUpperCase());
-    text('game-phase', view.hiding ? 'HIDING PHASE' : view.panic ? 'PANIC ACTIVE' : 'HUNTING');
-    text('countdown-label', view.hiding ? 'HIDE FOR' : 'NEXT CUE IN');
+    text('game-title', modeName().toUpperCase());
+    text(
+      'game-phase',
+      view.scheduled
+        ? 'SCHEDULED START'
+        : view.hiding
+          ? 'HIDING PHASE'
+          : view.panic
+            ? 'PANIC ACTIVE'
+            : 'HUNTING',
+    );
+    text(
+      'countdown-label',
+      view.scheduled ? 'STARTS IN' : view.hiding ? 'HIDE FOR' : 'NEXT CUE IN',
+    );
     text('panic-metric-label', view.panic ? 'CUE INTERVAL' : 'PANIC IN');
     document.body.classList.toggle('panic', view.panic);
     lastPhase = phase;
@@ -511,8 +663,13 @@ function tick() {
   text('elapsed', formatTime(Math.floor(view.elapsed)));
   text('cue-count', String(session.cues).padStart(2, '0'));
   text('panic-left', view.panic ? `${view.interval.toFixed(1)}s` : formatTime(view.panicIn));
+  $('round-remaining').hidden = view.roundLeft === null;
+  if (view.roundLeft !== null) text('round-left', formatTime(view.roundLeft));
   $('signal-progress').style.transform = `scaleX(${view.progress})`;
-  document.body.classList.toggle('warning', !view.hiding && !view.panic && view.left <= 10);
+  document.body.classList.toggle(
+    'warning',
+    !view.scheduled && !view.hiding && !view.panic && view.left <= 10,
+  );
 }
 $('resume-audio').addEventListener('click', async () => {
   await audio.unlock();
@@ -531,10 +688,17 @@ function confirmEnd(winner) {
 }
 $('eliminate').addEventListener('click', () => confirmEnd(false));
 $('finish').addEventListener('click', () => confirmEnd(true));
-function endRound(winner) {
+function endRound(winner, deadline = false) {
   if (!session) return;
   const view = snapshot(session);
-  const round = { seconds: Math.floor(view.elapsed), cues: session.cues, mode: session.mode };
+  const round = {
+    seconds: Math.floor(view.elapsed),
+    cues: session.cues,
+    mode: session.mode,
+    key: isCustom(session.mode, session.config)
+      ? rulesKey(session.mode, session.config)
+      : session.mode,
+  };
   clearInterval(loop);
   loop = null;
   session = null;
@@ -542,19 +706,24 @@ function endRound(winner) {
   releaseWakeLock();
   clearTimeout(cueTimeout);
   document.body.classList.remove('panic', 'warning', 'cue-pulse');
+  if ($('dialog').open) closeDialog();
+  scheduledStart = null;
+  $('start-delay').value = '0';
   text('results-title', winner ? 'You won' : 'Caught');
+  $('result-reason').hidden = !deadline;
+  text('result-reason', deadline ? 'Round time limit reached.' : '');
   text('result-time', formatTime(round.seconds));
   text('result-cues', String(round.cues).padStart(2, '0'));
   const storedBest = read(KEY.best, {});
   const best =
     storedBest && typeof storedBest === 'object' && !Array.isArray(storedBest) ? storedBest : {};
-  const previous = Number.isFinite(best[round.mode]) ? best[round.mode] : 0;
+  const previous = Number.isFinite(best[round.key]) ? best[round.key] : 0;
   const record = round.seconds > previous;
-  best[round.mode] = Math.max(previous, round.seconds);
+  best[round.key] = Math.max(previous, round.seconds);
   write(KEY.best, best);
   text(
     'personal-best',
-    `${record ? 'NEW PERSONAL BEST' : 'PERSONAL BEST'} / ${MODES[round.mode].name.toUpperCase()} / ${formatTime(best[round.mode])}`,
+    `${record ? 'NEW PERSONAL BEST' : 'PERSONAL BEST'} / ${modeName().toUpperCase()} / ${formatTime(best[round.key])}`,
   );
   show('results');
 }
@@ -630,15 +799,27 @@ $('update').addEventListener('click', () => {
   waitingWorker.postMessage({ type: 'ACTIVATE_UPDATE' });
 });
 
-const params = new URLSearchParams(location.search);
-setMode(params.get('mode') || 'classic');
+const parsedSetup = parseSetup(location.search);
+const savedGame = read(KEY.game, null);
+try {
+  if (!location.search && savedGame) setMode(savedGame.mode, savedGame.config);
+  else setMode(parsedSetup.mode, parsedSetup.config);
+} catch {
+  setMode('classic');
+}
+scheduledStart = parsedSetup.startAt;
 const storedSession = read(KEY.session, null);
 session = validateSession(storedSession);
 if (session) {
-  setMode(session.mode);
+  setMode(session.mode, session.config);
   beginGame();
 } else {
   if (storedSession) write(KEY.session, null);
-  if (params.get('role') === 'prey') preparePrey();
+  if (!parsedSetup.valid)
+    openDialog(
+      'Invalid setup link',
+      '<p class="dialog-copy">Ask the host for a new setup link. The shared settings could not be loaded.</p><button class="primary" data-dismiss>Close</button>',
+    );
+  else if (parsedSetup.shared) preparePrey();
 }
 setupOffline();

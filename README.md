@@ -10,10 +10,10 @@ Four or more friends. One hunter. Everyone else hides. Each prey’s phone sends
 
 1. Agree on a familiar, safe play area and a stop word. Walk only; keep stairs, roads and hazards out of play.
 2. One person selects **Set up a hunt**, enters 4–12 player names, and chooses a hunter at random. A blindfold is optional and should only be used in a clear, supervised space.
-3. Every prey opens the app on their own phone, chooses the group’s mode, and selects **Play as prey**. The host can share a link that selects the mode automatically.
-4. Each prey rolls one interval (or uses 30 seconds), tests their sound cue, turns up media volume and taps **Start**. The hunter counts to 30 while everyone hides.
+3. Choose a preset or open **Game settings** to adjust hiding time (0–120 seconds), interval range (3–120 seconds), panic time (1–30 minutes), and an optional hunt duration (1–60 minutes; 0 disables the limit). Press **Apply**. These settings are saved on the device.
+4. After selecting the hunter, optionally schedule a shared start in 2, 5 or 10 minutes. Use **Share setup / QR** to show a scannable QR, copy the link, or use the phone’s share sheet. The link includes every game setting and the absolute start time, without player names. Every prey opens the link, rolls an interval (or uses 30 seconds when in range), tests their cue, and taps **Start** or **Ready for shared start**. The hunter allows the configured hiding time before searching.
 5. At zero, a prey phone sounds and vibrates where supported. The countdown repeats and the interval shortens as the hunt continues. Timers cannot be paused.
-6. A prey is out when caught, speaking, running, or deliberately touching the hunter. Select **I've been caught** and confirm. The last prey selects **Finish round**.
+6. A prey is out when caught, speaking, running, or deliberately touching the hunter. Select **I've been caught** and confirm. The last prey selects **Finish round**. If a round limit is set, each surviving prey’s timer ends automatically as a win at the deadline. The hunt duration starts after hiding; waiting for a shared start and hiding time do not count toward it.
 
 | Mode      | Random interval | Shortens each minute | Panic begins |
 | --------- | --------------- | -------------------- | ------------ |
@@ -21,7 +21,15 @@ Four or more friends. One hunter. Everyone else hides. Each prey’s phone sends
 | Blitz     | 10–45 seconds   | 3 seconds            | 3 minutes    |
 | Endurance | 30–120 seconds  | 2 seconds            | 8 minutes    |
 
-All modes include 30 seconds to hide. Normal intervals have a 3-second minimum. Panic cues begin at 1-second intervals and ramp toward 0.4 seconds over seven minutes. Results show survival time, signals emitted and your best survival time per mode on this device. Those local records are for fun, not verified leaderboards.
+Presets include 30 seconds to hide. Normal intervals have a 3-second minimum. Panic preserves the pending cue, then gradually reduces the interval from its value at panic entry to 1 second over 2 minutes. It then ramps toward 0.4 seconds over 7 minutes. There is no abrupt jump at panic entry. Distinct vibration patterns mark the end of hiding (two short pulses), panic entry (three longer pulses), and normal reveal cues (one pulse), where vibration is supported and enabled.
+
+Results show survival time, cues sent and your best survival time on this device. Custom configurations keep separate records for each set of rules, so easier custom settings do not replace a preset’s best. These records are local, not verified leaderboards. Deadline recovery clamps survival time to the exact limit even if the app is restored much later.
+
+### Shared starts
+
+Every phone must open the same newly shared link and tap **Ready** before the scheduled time. The waiting countdown, hiding phase and deadline use the timestamp embedded in the link. Enable automatic date and time on every device; there is no server clock correction. Expired starts are rejected instead of silently starting a different round. A host can set a new start and share a new link. Existing links and already-ready phones do not receive subsequent changes.
+
+Use a shared start when you want a common round deadline. Individual starts give each phone its own hiding period and hunt duration. QR generation also works offline once the app is cached; the receiving phone needs network access or an already-cached copy of the app to open the link.
 
 ### Phones and offline play
 
@@ -33,13 +41,13 @@ Updates are downloaded in the background and offered between hunts. Accept **Upd
 
 ### Privacy and multiplayer
 
-No accounts, analytics, location permissions or game server. Player names, settings, an active timer and per-mode personal bests are saved only in this browser’s local storage. Clearing site data removes them. If storage is blocked, the game remains playable but cannot recover after closing the page.
+No accounts, analytics, location permissions or game server. Player names, device preferences, game settings, an active timer and personal bests are saved only in this browser’s local storage. Clearing site data removes them. If storage is blocked, the game remains playable but cannot recover after closing the page. Saved timers from version 2.0 migrate when restored.
 
-This is an **in-person companion**, with independent phones. It does not synchronize starts, connect rooms, detect catches, validate winners or track players. Share links contain only the chosen mode and prey setup route.
+This is an **in-person companion**, with independent phones. Shared links coordinate starts using device clocks. The app does not connect rooms, broadcast changes, detect catches, validate winners or track players.
 
 ## Development
 
-The production app is plain HTML, CSS and JavaScript modules. **No runtime dependencies, build step, API keys or CDN requests.** Serve the repository root over HTTP or HTTPS; opening `index.html` as a `file://` URL will not load JavaScript modules or offline support.
+The production app is plain HTML, CSS and JavaScript modules, with a locally bundled QR generator. **No production package install, build step, API keys or CDN requests.** Serve the repository root over HTTP or HTTPS; opening `index.html` as a `file://` URL will not load JavaScript modules or offline support.
 
 Node.js 22 or newer:
 
@@ -64,6 +72,9 @@ The browser tests use your installed Google Chrome on macOS. On other platforms,
 | `engine.js`         | Pure timestamp-based timers, escalation, panic, recovery validation           |
 | `app.js`            | Screens, player selection, local storage, wake lock, sharing and installation |
 | `audio.js`          | Gesture-unlocked Web Audio cues, with no audio downloads                      |
+| `setup.js`          | Validated share links containing configuration and scheduled start            |
+| `haptics.js`        | Distinct reveal and phase vibration patterns                                  |
+| `vendor/`           | QR Code Generator 2.0.4 and its MIT license, bundled for offline use          |
 | `style.css`         | Responsive field-console design and reduced motion support                    |
 | `service-worker.js` | Complete offline kit, scope-specific caches and user-controlled updates       |
 | `assets/`           | App icons, locally hosted fonts and font licenses                             |
@@ -83,3 +94,5 @@ When changing cached app files, bump `CACHE_NAME` in `service-worker.js`. The ne
 Hunted 2 reimagines the [original Hunted](https://github.com/crixppp/hunted) with a new visual identity, named-player selection, fair nonzero interval ranges, three modes, a hiding phase, shareable setup links, round results, accessible confirmation dialogs and a smaller runtime. It replaces downloaded audio with synthesized cues and fixes offline cache cleanup that could affect other apps on the same origin.
 
 Barlow Condensed, DM Sans and DM Mono are bundled under the SIL Open Font License. Their licenses are included in `assets/`. Original game concept and project: Sam Gilliot.
+
+QR Code Generator for JavaScript 2.0.4 by Kazuhiko Arase is bundled under the MIT license (`vendor/LICENSE-qrcode-generator.txt`). Browser tests use jsQR to decode the rendered QR and verify its contents.

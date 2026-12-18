@@ -1,7 +1,140 @@
 import { test, expect } from '@playwright/test';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import jsQR from 'jsqr';
 const sessionKey = 'hunted2.session.v1';
+
+test('custom settings, offline QR sharing, scheduled start and deadline work together', async ({
+  page,
+  context,
+}) => {
+  const now = Date.parse('2026-12-19T00:00:00Z');
+  await page.clock.install({ time: now });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.locator('#game-options > summary').click();
+  await page.locator('#interval-min').fill('100');
+  await page.locator('#interval-max').fill('30');
+  await page.locator('#apply-settings').click();
+  await expect(page.locator('#config-error')).toBeVisible();
+  await page.locator('#hide-seconds').fill('45');
+  await page.locator('#interval-min').fill('20');
+  await page.locator('#interval-max').fill('60');
+  await page.locator('#panic-after').fill('1');
+  await page.locator('#round-limit').fill('2');
+  await page.locator('#apply-settings').click();
+  await expect(page.locator('#mode-description')).toHaveText('20–60s cue intervals · Custom');
+  await page.locator('#host').click();
+  await page.locator('#choose-hunter').click();
+  await page.locator('#host-continue').click();
+  await page.locator('#start-delay').selectOption('120');
+  await page.locator('#set-shared-start').click();
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await context.setOffline(true);
+  await page.locator('#share').click();
+  const pixels = await page.locator('#setup-qr').evaluate((canvas) => ({
+    width: canvas.width,
+    height: canvas.height,
+    data: Array.from(canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data),
+  }));
+  const decoded = jsQR(new Uint8ClampedArray(pixels.data), pixels.width, pixels.height);
+  expect(decoded).toBeTruthy();
+  const link = await page.locator('#share-url').inputValue();
+  expect(decoded.data).toBe(link);
+  const url = new URL(link);
+  expect(url.searchParams.get('hide')).toBe('45');
+  expect(url.searchParams.get('min')).toBe('20');
+  expect(url.searchParams.get('max')).toBe('60');
+  expect(url.searchParams.get('panic')).toBe('60');
+  expect(url.searchParams.get('limit')).toBe('120');
+  const startAt = Number(url.searchParams.get('start'));
+  expect(startAt).toBeGreaterThanOrEqual(now + 120000);
+  expect(startAt).toBeLessThan(now + 130000);
+  await page.clock.fastForward(30000);
+  await page.goto(link);
+  await expect(page.locator('#interval-range')).toHaveText('20–60 SEC');
+  await expect(page.locator('#shared-start-notice')).toBeVisible();
+  await page.locator('#quick').click();
+  await page.locator('#start').click();
+  await expect(page.locator('#game-phase')).toHaveText('SCHEDULED START');
+  await page.reload();
+  await expect(page.locator('#game-phase')).toHaveText('SCHEDULED START');
+  await page.clock.fastForward(startAt - (await page.evaluate(() => Date.now())) + 100);
+  await expect(page.locator('#game-phase')).toHaveText('HIDING PHASE');
+  await page.clock.fastForward(45000);
+  await expect(page.locator('#game-phase')).toHaveText('HUNTING');
+  await expect(page.locator('#round-left')).toHaveText('02:00');
+  await page.clock.fastForward(120000);
+  await expect(page.locator('#results-title')).toHaveText('You won');
+  await expect(page.locator('#result-reason')).toHaveText('Round time limit reached.');
+  await expect(page.locator('#result-time')).toHaveText('02:00');
+  expect(await page.evaluate((key) => localStorage.getItem(key), sessionKey)).toBe(null);
+});
+
+test('phase vibrations differ and do not repeat on every timer update', async ({ page }) => {
+  await page.clock.install({ time: Date.parse('2026-12-19T00:00:00Z') });
+  await page.addInitScript(() => {
+    window.phaseVibrations = [];
+    Object.defineProperty(navigator, 'vibrate', {
+      configurable: true,
+      value: (pattern) => {
+        window.phaseVibrations.push(pattern);
+        return true;
+      },
+    });
+  });
+  await page.goto('/?mode=classic&role=prey&hide=10&min=30&max=30&panic=60');
+  await page.locator('#quick').click();
+  await page.locator('#start').click();
+  await page.clock.fastForward(10000);
+  expect(await page.evaluate(() => window.phaseVibrations)).toEqual([[60, 80, 60]]);
+  await page.clock.fastForward(60000);
+  expect(await page.evaluate(() => window.phaseVibrations)).toEqual([
+    [60, 80, 60],
+    [140, 80, 140, 80, 240],
+  ]);
+  await page.clock.runFor(200);
+  expect(await page.evaluate(() => window.phaseVibrations.length)).toBe(2);
+});
+
+test('expired starts and malformed setup links do not silently start a different game', async ({
+  page,
+}) => {
+  const now = Date.parse('2026-12-19T00:00:00Z');
+  await page.clock.install({ time: now });
+  await page.goto(`/?mode=classic&role=prey&start=${now - 1000}`);
+  await expect(page.locator('#shared-start-notice')).toContainText('has passed');
+  await page.locator('#quick').click();
+  await page.locator('#start').click();
+  await expect(page.locator('#screen-prey')).toBeVisible();
+  expect(await page.evaluate((key) => localStorage.getItem(key), sessionKey)).toBe(null);
+  await page.goto('/?mode=classic&role=prey&min=90&max=3');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.locator('#dialog-title')).toHaveText('Invalid setup link');
+});
+
+test('a deadline reached while closed restores directly to results at the exact limit', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.evaluate(async (key) => {
+    const { createSession } = await import('/engine.js');
+    const now = Date.now();
+    localStorage.setItem(
+      key,
+      JSON.stringify(
+        createSession('classic', 30, now - 600000, {
+          config: { hideSeconds: 10, roundSeconds: 60 },
+        }),
+      ),
+    );
+  }, sessionKey);
+  await page.reload();
+  await expect(page.locator('#results-title')).toHaveText('You won');
+  await expect(page.locator('#result-time')).toHaveText('01:00');
+  await expect(page.locator('#result-reason')).toBeVisible();
+});
 
 test('offline updates fetch fresh app files despite a long-lived HTTP cache', async ({ page }) => {
   const worker = await readFile(new URL('../../service-worker.js', import.meta.url), 'utf8');

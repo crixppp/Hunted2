@@ -1,11 +1,14 @@
 const CACHE_PREFIX = `hunted2:${self.registration.scope}:`;
-const CACHE_NAME = `${CACHE_PREFIX}v2.0.3`;
+const CACHE_NAME = `${CACHE_PREFIX}v2.1.0`;
 const urls = [
   './',
   'index.html',
   'style.css',
   'app.js',
   'engine.js',
+  'setup.js',
+  'haptics.js',
+  'vendor/qrcode-generator.js',
   'audio.js',
   'manifest.webmanifest',
   'assets/icon.svg',
