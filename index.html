@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#10120f" />
+    <meta
+      name="description"
+      content="Your phone is your lifeline. And your giveaway. Hunted 2 is a live-action hide-and-seek survival game for four or more friends."
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Hunted 2" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Hunted 2 — Stay hidden.</title>
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to game</a>
+    <div class="ambient-grid" aria-hidden="true"></div>
+    <header class="site-header">
+      <button class="wordmark" id="home" aria-label="Hunted 2 home">
+        HUNTED<span>2</span><i class="brand-cross" aria-hidden="true">✛</i>
+      </button>
+      <nav aria-label="Main navigation">
+        <span class="connection"><i></i><span id="connection">SYSTEM ONLINE</span></span>
+        <button class="text-button" id="rules">
+          Field manual <span aria-hidden="true">↗</span>
+        </button>
+        <button class="icon-button" id="settings" aria-label="Settings">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            aria-hidden="true"
+          >
+            <path d="M4 7h16M4 17h16" />
+            <circle cx="9" cy="7" r="3" fill="var(--bg)" />
+            <circle cx="15" cy="17" r="3" fill="var(--bg)" />
+          </svg>
+        </button>
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section id="screen-home" class="screen home-screen" aria-labelledby="home-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="small-cross">+</span> LIVE-ACTION SURVIVAL / VOL. 02</p>
+          <h1 id="home-title">STAY QUIET.<br />STAY <span>HIDDEN.</span></h1>
+          <p class="hero-description">
+            The hunt is real. Your phone is the giveaway.<br />Outlast your friends in a game of
+            nerves, silence,<br class="desktop-break" />
+            and very unfortunate sound cues.
+          </p>
+          <div class="hero-specs">
+            <span><b>04+</b> PLAYERS</span><span><b>01</b> HUNTER</span
+            ><span><b>∞</b> TENSION</span>
+          </div>
+          <div class="radar-scene" aria-hidden="true">
+            <div class="radar-label">SECTOR 02 <span>SCANNING FOR MOVEMENT</span></div>
+            <svg class="radar-map" viewBox="0 0 600 300">
+              <defs>
+                <pattern id="map-grid" width="30" height="30" patternUnits="userSpaceOnUse">
+                  <path
+                    d="M30 0H0V30"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width=".5"
+                    opacity=".2"
+                  />
+                </pattern>
+                <radialGradient id="radar-fade">
+                  <stop stop-color="#b7ee75" stop-opacity=".12" />
+                  <stop offset="1" stop-color="#b7ee75" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <rect width="600" height="300" fill="url(#map-grid)" />
+              <g fill="none" stroke="currentColor" opacity=".18">
+                <path
+                  d="M0 50h120v70h70v110h-90v70M600 70H480v90h-70v140M210 0v60h180V0M0 260h65V160H0M600 245h-70V195h70"
+                />
+                <circle cx="300" cy="155" r="120" />
+                <circle cx="300" cy="155" r="80" />
+                <circle cx="300" cy="155" r="40" />
+                <path d="M300 15v280M160 155h280" />
+              </g>
+              <circle cx="300" cy="155" r="120" fill="url(#radar-fade)" />
+              <g class="radar-sweep">
+                <path d="M300 155L230 58A120 120 0 0 1 300 35Z" fill="#b7ee75" opacity=".15" />
+                <path d="M300 155V35" stroke="#b7ee75" opacity=".6" />
+              </g>
+              <g class="map-blip">
+                <circle cx="352" cy="94" r="5" fill="#b7ee75" />
+                <circle cx="352" cy="94" r="13" fill="none" stroke="#b7ee75" opacity=".3" />
+              </g>
+              <circle cx="237" cy="185" r="4" fill="#b7ee75" opacity=".5" />
+              <circle cx="333" cy="220" r="4" fill="#ef8550" />
+              <path d="M294 155h12m-6-6v12" stroke="#b7ee75" stroke-width="2" />
+              <text
+                x="369"
+                y="98"
+                fill="#b7ee75"
+                font-family="monospace"
+                font-size="9"
+                letter-spacing="1"
+              >
+                SIGNAL DETECTED
+              </text>
+              <text
+                x="18"
+                y="285"
+                fill="currentColor"
+                font-family="monospace"
+                font-size="9"
+                opacity=".4"
+              >
+                37°48′ S / 144°57′ E
+              </text>
+            </svg>
+            <div class="radar-bottom">
+              <span><i class="live-dot"></i> KEEP YOUR FRIENDS CLOSE.</span
+              ><span>YOUR PHONE CLOSER.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mission-console">
+          <div class="console-heading">
+            <span class="eyebrow">MISSION CONTROL</span><span class="mono muted">H2 / READY</span>
+          </div>
+          <div class="console-intro">
+            <h2>Enter the hunt.</h2>
+            <p>One space. A few friends. No safe place.</p>
+          </div>
+          <div class="mode-label">
+            <label for="mode-classic">01 / CHOOSE YOUR INTENSITY</label
+            ><button id="mode-info" class="tiny-button" aria-label="About game modes">ⓘ</button>
+          </div>
+          <div class="mode-picker" role="group" aria-label="Game mode">
+            <button
+              id="mode-classic"
+              class="mode-option selected"
+              data-mode="classic"
+              aria-pressed="true"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="8" />
+                <circle cx="12" cy="12" r="3" />
+                <path d="M12 1v5m0 12v5M1 12h5m12 0h5" /></svg
+              ><b>Classic</b><small>THE ORIGINAL</small>
+            </button>
+            <button class="mode-option" data-mode="blitz" aria-pressed="false">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                aria-hidden="true"
+              >
+                <path d="M14 2L5 14h7l-2 8 9-12h-7z" /></svg
+              ><b>Blitz</b><small>FAST & RELENTLESS</small>
+            </button>
+            <button class="mode-option" data-mode="endurance" aria-pressed="false">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                aria-hidden="true"
+              >
+                <path d="M5 3h14M5 21h14M7 3v4l10 10v4M17 3v4L7 17v4M8 7h8M8 17h8" /></svg
+              ><b>Endurance</b><small>THE LONG GAME</small>
+            </button>
+          </div>
+          <div class="mode-description">
+            <span id="mode-description">The original hunt. A slow burn into chaos.</span
+            ><span id="mode-panic">PANIC AT 05:00</span>
+          </div>
+          <p class="eyebrow role-label">02 / CHOOSE YOUR ROLE</p>
+          <button class="role-card host-card" id="host">
+            <span class="role-icon" aria-hidden="true">✛</span
+            ><span><b>Set up a hunt</b><small>Gather the group. Choose the hunter.</small></span
+            ><span class="role-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button class="role-card" id="prey">
+            <span class="role-icon prey-icon" aria-hidden="true"
+              ><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M2 16s5-8 14-8 14 8 14 8-5 8-14 8S2 16 2 16Z" />
+                <circle cx="16" cy="16" r="4" /></svg></span
+            ><span><b>Play as prey</b><small>Roll your interval. Try to disappear.</small></span
+            ><span class="role-arrow" aria-hidden="true">↗</span>
+          </button>
+          <p class="local-note">
+            <span aria-hidden="true">⌁</span> In-person game. Each player uses their own phone.
+          </p>
+          <div class="console-footer">
+            <span><i class="live-dot"></i> NO ACCOUNT. NO ESCAPE.</span
+            ><button id="install" class="tiny-button">
+              Install app <span aria-hidden="true">↓</span>
+            </button>
+          </div>
+        </div>
+        <div class="how-strip">
+          <span class="eyebrow">THE PROTOCOL</span>
+          <p><b>01</b> Choose a hunter</p>
+          <span aria-hidden="true">/</span>
+          <p><b>02</b> Hide in silence</p>
+          <span aria-hidden="true">/</span>
+          <p><b>03</b> Your phone betrays you</p>
+          <span aria-hidden="true">/</span>
+          <p><b>04</b> Last prey wins</p>
+        </div>
+      </section>
+
+      <section id="screen-host" class="screen flow-screen" hidden aria-labelledby="host-title">
+        <button class="back-button" data-back>← Mission control</button>
+        <div class="flow-heading">
+          <p class="eyebrow">HUNTER SELECTION / <span data-mode-name>CLASSIC</span></p>
+          <h1 id="host-title">One of you.<br /><span>Against everyone.</span></h1>
+          <p>Gather around this phone. Add your names, then let fate decide.</p>
+        </div>
+        <div class="host-layout">
+          <div class="panel roster-panel">
+            <div class="panel-label">
+              <h2>The lineup</h2>
+              <span class="mono muted">4–12 PLAYERS</span>
+            </div>
+            <div class="stepper">
+              <span>Players in the hunt</span>
+              <div>
+                <button id="remove-player" aria-label="Remove a player">−</button
+                ><output id="player-count">4</output
+                ><button id="add-player" aria-label="Add a player">+</button>
+              </div>
+            </div>
+            <div id="roster" class="roster"></div>
+            <p class="muted small">Names stay on this device. Every player has an equal chance.</p>
+          </div>
+          <div class="panel selector-panel">
+            <div class="panel-label">
+              <span class="eyebrow">LEAVE IT TO CHANCE</span><span class="small-cross">+</span>
+            </div>
+            <div class="wheel" id="wheel">
+              <div class="wheel-ticks"></div>
+              <div class="wheel-rotor" id="wheel-rotor"><span>▲</span></div>
+              <div class="wheel-core">
+                <span class="mono">TARGET</span><strong id="hunter-number">?</strong>
+              </div>
+            </div>
+            <div id="hunter-result" class="selection-result" role="status">
+              Everyone is a suspect.
+            </div>
+            <button class="primary" id="choose-hunter">
+              Choose the hunter <span aria-hidden="true">↗</span></button
+            ><button class="secondary" id="host-continue" hidden>
+              Hunter selected. Continue →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="screen-briefing"
+        class="screen narrow-screen"
+        hidden
+        aria-labelledby="briefing-title"
+      >
+        <button class="back-button" data-back>← Mission control</button>
+        <p class="eyebrow">HUNT BRIEFING / <span data-mode-name>CLASSIC</span></p>
+        <h1 id="briefing-title">The hunt<br /><span>starts here.</span></h1>
+        <div class="panel briefing-panel">
+          <p class="eyebrow">YOUR HUNTER</p>
+          <h2 id="briefing-hunter">Player 1</h2>
+          <ol class="briefing-steps">
+            <li>
+              <span>01</span>
+              <p>
+                <b>Get everyone ready.</b>Every prey opens Hunted 2 on their phone and selects the
+                same game mode.
+              </p>
+            </li>
+            <li>
+              <span>02</span>
+              <p>
+                <b>Find your hiding place.</b>Prey roll an interval, test their audio, and tap
+                Start. Everyone gets 30 seconds to hide.
+              </p>
+            </li>
+            <li>
+              <span>03</span>
+              <p>
+                <b>Let the hunt begin.</b>The hunter counts 30 seconds. Phones reveal the prey. The
+                last prey standing wins.
+              </p>
+            </li>
+          </ol>
+          <button class="secondary" id="share">
+            Share the prey setup link <span aria-hidden="true">↗</span>
+          </button>
+          <p class="small muted">
+            The link shares your mode. Timers run independently on each phone.
+          </p>
+        </div>
+        <button class="primary" id="briefing-prey">I'm prey on this phone →</button
+        ><button class="text-button full-width" id="hunter-done">
+          I'm the hunter. Ready to play.
+        </button>
+      </section>
+
+      <section id="screen-prey" class="screen narrow-screen" hidden aria-labelledby="prey-title">
+        <button class="back-button" data-back>← Mission control</button>
+        <p class="eyebrow">PREY PREPARATION / <span data-mode-name>CLASSIC</span></p>
+        <h1 id="prey-title">Luck has<br /><span>a time limit.</span></h1>
+        <p class="flow-description">
+          Your interval is the time between sound cues.<br />A shorter interval makes you easier to
+          find.
+        </p>
+        <div class="panel interval-panel">
+          <div class="panel-label">
+            <span class="eyebrow">YOUR SIGNAL INTERVAL</span
+            ><span class="mono muted" id="interval-range">15–90 SEC</span>
+          </div>
+          <div
+            id="roll-display"
+            class="roll-display"
+            role="status"
+            aria-label="Interval not assigned"
+          >
+            --<span>:</span>--
+          </div>
+          <p id="roll-message" class="muted">One roll. Live with the result.</p>
+          <div class="button-row">
+            <button class="primary" id="roll">
+              Roll my interval <span aria-hidden="true">⤨</span></button
+            ><button class="secondary" id="quick">Use 30s</button>
+          </div>
+        </div>
+        <div class="preflight">
+          <button class="secondary" id="test-audio">
+            <span aria-hidden="true">♪</span> Test sound cue</button
+          ><span id="audio-test-status" role="status">Test before you hide.</span>
+        </div>
+        <button class="primary" id="start" disabled>
+          Start · 30s to hide <span aria-hidden="true">→</span>
+        </button>
+        <p class="start-note">
+          Keep this app open and your screen on during the hunt.<br />Turn up your media volume.
+          Timers cannot be paused.
+        </p>
+      </section>
+
+      <section id="screen-game" class="screen game-screen" hidden aria-labelledby="game-title">
+        <div class="game-topline">
+          <p class="eyebrow" id="game-title">HIDE. THE HUNTER IS COUNTING.</p>
+          <span class="game-badge" id="game-phase">HIDING PHASE</span>
+        </div>
+        <div id="recovery" class="recovery" hidden>
+          <p>Your hunt is still running. Tap to restore sound.</p>
+          <button class="secondary" id="resume-audio">Enable sound cues ♪</button>
+        </div>
+        <div class="countdown-shell" id="countdown-shell">
+          <div class="timer-corner top-left"></div>
+          <div class="timer-corner top-right"></div>
+          <div class="timer-corner bottom-left"></div>
+          <div class="timer-corner bottom-right"></div>
+          <span id="countdown-label" class="eyebrow">TIME TO DISAPPEAR</span>
+          <div id="countdown" class="countdown" role="timer" aria-label="Time remaining">00:30</div>
+          <p id="game-instruction">Find your spot. Stay silent.</p>
+          <div class="signal-track"><div id="signal-progress"></div></div>
+        </div>
+        <div class="game-metrics">
+          <div><span>SURVIVED</span><strong id="elapsed">00:00</strong></div>
+          <div><span>SIGNALS SENT</span><strong id="cue-count">00</strong></div>
+          <div>
+            <span id="panic-metric-label">PANIC IN</span><strong id="panic-left">05:00</strong>
+          </div>
+        </div>
+        <div class="device-status">
+          <span id="sound-status"><i></i> SOUND READY</span
+          ><span id="wake-status"><i></i> KEEP SCREEN ON</span>
+        </div>
+        <button class="eliminate-button" id="eliminate">
+          I've been caught <span aria-hidden="true">×</span></button
+        ><button class="text-button" id="finish">Last prey standing? Finish round ↗</button>
+      </section>
+
+      <section
+        id="screen-results"
+        class="screen narrow-screen results-screen"
+        hidden
+        aria-labelledby="results-title"
+      >
+        <p class="eyebrow" id="result-eyebrow">TRANSMISSION ENDED</p>
+        <div class="result-mark" aria-hidden="true">✛</div>
+        <h1 id="results-title">You were<br /><span>found.</span></h1>
+        <p id="result-message" class="flow-description">The silence was good while it lasted.</p>
+        <div class="panel result-stats">
+          <div><span>TIME SURVIVED</span><strong id="result-time">00:00</strong></div>
+          <div><span>SIGNALS SENT</span><strong id="result-cues">00</strong></div>
+        </div>
+        <p id="personal-best" class="eyebrow"></p>
+        <button class="primary" id="play-again">
+          Back into the hunt <span aria-hidden="true">↗</span></button
+        ><button class="text-button full-width" data-back>Return to mission control</button>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>HUNTED 2 <span class="footer-slash">/</span> A GAME OF SURVIVAL</span
+      ><span
+        >CREATED BY
+        <a href="https://github.com/crixppp/Hunted2" target="_blank" rel="noopener noreferrer"
+          >SAM GILLIOT ↗</a
+        ></span
+      >
+    </footer>
+    <div id="toast" class="toast" role="status" hidden></div>
+    <div id="update-banner" class="update-banner" hidden>
+      <span>A new version is ready.</span
+      ><button id="update" class="tiny-button">Update & reload ↻</button>
+    </div>
+    <dialog id="dialog" aria-labelledby="dialog-title">
+      <div class="dialog-header">
+        <span class="eyebrow">HUNTED 2 / FIELD NOTES</span
+        ><button class="icon-button" id="close-dialog" aria-label="Close dialog">×</button>
+      </div>
+      <h2 id="dialog-title"></h2>
+      <div id="dialog-content"></div>
+    </dialog>
+    <noscript
+      ><p class="noscript">
+        Hunted 2 needs JavaScript to run the game timers. Enable it, then reload.
+      </p></noscript
+    >
+  </body>
+</html>

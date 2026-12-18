@@ -1,0 +1,23 @@
+{
+  "name": "hunted-2",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An offline-ready companion for live-action hide-and-seek.",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/engine.test.mjs",
+    "test:e2e": "playwright test",
+    "check": "node --check app.js && node --check engine.js && node --check audio.js && node --check service-worker.js && npm test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "prettier": "^3.10.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

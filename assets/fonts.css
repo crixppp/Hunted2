@@ -1,0 +1,31 @@
+/* System font fallbacks keep the game fully usable even if fonts fail to load. */
+@font-face {
+  font-family: 'Hunted Display';
+  src: url('display.ttf') format('truetype');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Hunted Sans';
+  src: url('sans.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Hunted Sans';
+  src: url('sans-medium.ttf') format('truetype');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Hunted Sans';
+  src: url('sans-semibold.ttf') format('truetype');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Hunted Mono';
+  src: url('mono.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
