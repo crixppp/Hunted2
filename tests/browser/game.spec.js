@@ -5,6 +5,7 @@ test('home, modes, manual and settings work without layout overflow', async ({ p
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'STAY QUIET. STAY HIDDEN.' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Classic THE ORIGINAL' })).toBeVisible();
   await page.getByRole('button', { name: 'Blitz FAST & RELENTLESS' }).click();
   await expect(page.locator('#mode-panic')).toHaveText('PANIC AT 03:00');
   await expect(page.locator('[data-mode=blitz]')).toHaveAttribute('aria-pressed', 'true');
