@@ -10,6 +10,7 @@ const types = {
   '.png': 'image/png',
   '.webmanifest': 'application/manifest+json',
   '.woff2': 'font/woff2',
+  '.m4a': 'audio/mp4',
 };
 const port = Number(process.env.PORT || 4173);
 createServer(async (req, res) => {
@@ -28,9 +29,27 @@ createServer(async (req, res) => {
       return;
     }
     const body = await readFile(path);
+    if (extname(path) === '.m4a' && req.headers.range) {
+      const match = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range);
+      const start = match ? Number(match[1]) : NaN;
+      const end = match && match[2] ? Math.min(Number(match[2]), body.length - 1) : body.length - 1;
+      if (!Number.isSafeInteger(start) || start >= body.length || end < start) {
+        res.writeHead(416, { 'Content-Range': `bytes */${body.length}` }).end();
+        return;
+      }
+      res.writeHead(206, {
+        'Content-Type': 'audio/mp4',
+        'Content-Range': `bytes ${start}-${end}/${body.length}`,
+        'Content-Length': end - start + 1,
+        'Accept-Ranges': 'bytes',
+      });
+      res.end(body.subarray(start, end + 1));
+      return;
+    }
     res.writeHead(200, {
       'Content-Type': types[extname(path)] || 'application/octet-stream',
       'Cache-Control': 'no-cache',
+      'Content-Length': body.length,
     });
     res.end(body);
   } catch {

@@ -1,7 +1,13 @@
 import { qrcode } from '../vendor/qrcode-generator.js';
-
+import { RevealSound } from './sound.js?v=3';
 const $ = (id) => document.getElementById(id);
-const DURATION = 80;
+const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+const ease = (value) => 1 - (1 - clamp(value)) ** 3;
+const format = (seconds) =>
+  `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+const setText = (id, value) => {
+  if ($(id).textContent !== value) $(id).textContent = value;
+};
 const scenes = [
   {
     key: 'original',
@@ -95,157 +101,151 @@ const scenes = [
   },
 ];
 
-let position = 0;
-let playing = false;
-let startedAt = 0;
-let startedFrom = 0;
-let frame = null;
-let activeScene = -1;
-let opened = false;
-let sound = false;
-let audioContext = null;
-let lastSoundScene = -1;
-let snapPose = true;
-const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
-let effects = !motionPreference.matches;
-const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
-const ease = (value) => 1 - (1 - clamp(value)) ** 3;
-const format = (seconds) =>
-  `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
-const setText = (id, text) => {
-  if ($(id).textContent !== text) $(id).textContent = text;
-};
+function drawQr() {
+  // This preview link opens setup only. It never starts or modifies a hunt.
+  const setup = new URL('../', location.href);
+  for (const [key, value] of Object.entries({
+    mode: 'classic',
+    role: 'prey',
+    hide: '45',
+    min: '20',
+    max: '60',
+    panic: '240',
+    limit: '600',
+  }))
+    setup.searchParams.set(key, value);
+  const exampleStart = Date.now() + 10 * 60 * 1000;
+  setup.searchParams.set('start', String(exampleStart));
+  document.querySelectorAll('.demo-start-time').forEach((el) => {
+    el.textContent = new Date(exampleStart).toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    });
+  });
+  const qr = qrcode(0, 'M');
+  qr.addData(setup.href);
+  qr.make();
+  const qrSize = qr.getModuleCount();
+  const qrScale = 4;
+  const qrMargin = 4;
+  const canvas = $('demo-qr');
+  canvas.width = canvas.height = (qrSize + qrMargin * 2) * qrScale;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#000';
+  for (let row = 0; row < qrSize; row++)
+    for (let col = 0; col < qrSize; col++)
+      if (qr.isDark(row, col))
+        ctx.fillRect((col + qrMargin) * qrScale, (row + qrMargin) * qrScale, qrScale, qrScale);
+}
+
+const story = scenes.slice(2);
+const sound = new RevealSound($('music'));
+const media = matchMedia('(prefers-reduced-motion: reduce)');
+let effects = !media.matches;
+let entered = false,
+  intro = true,
+  suspended = false,
+  entering = false;
+let introStarted = 0,
+  sceneStarted = 0,
+  frozenAt = 0,
+  frame = null,
+  current = '';
+let pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
+let milestones = new Set();
+let lastScroll = 0;
+
+// Demo elements remain noninteractive; the real story sections carry accessible text.
 document.querySelectorAll('[data-visual]').forEach((el) => {
   if (el.dataset.visual !== 'finale') el.setAttribute('aria-hidden', 'true');
 });
-
-scenes.forEach((scene, index) => {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.dataset.chapter = String(index);
-  const name = document.createElement('b');
-  name.style.fontWeight = '400';
-  name.textContent = scene.name;
-  const time = document.createElement('span');
-  time.textContent = format(scene.start);
-  button.append(name, time);
-  button.addEventListener('click', () => {
-    activate();
-    seek(scene.start + 0.85);
-    closeChapters();
-  });
-  $('chapter-list').append(button);
-  const section = document.createElement('section');
-  const heading = document.createElement('h3');
-  const stamp = document.createElement('span');
-  stamp.textContent = format(scene.start);
-  heading.append(stamp, document.createTextNode(scene.name));
-  const copy = document.createElement('p');
-  copy.textContent = scene.copy;
-  section.append(heading, copy);
-  $('transcript').append(section);
-});
-
-// Real, locally generated example QR. It opens a setup, never starts a game.
-const setup = new URL('../', location.href);
-for (const [key, value] of Object.entries({
-  mode: 'classic',
-  role: 'prey',
-  hide: '45',
-  min: '20',
-  max: '60',
-  panic: '240',
-  limit: '600',
-}))
-  setup.searchParams.set(key, value);
-const exampleStart = Date.now() + 10 * 60 * 1000;
-setup.searchParams.set('start', String(exampleStart));
-document.querySelectorAll('.demo-start-time').forEach((el) => {
-  el.textContent = new Date(exampleStart).toLocaleTimeString([], {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  });
-});
-const qr = qrcode(0, 'M');
-qr.addData(setup.href);
-qr.make();
-const qrSize = qr.getModuleCount();
-const qrScale = 4;
-const qrMargin = 4;
-const canvas = $('demo-qr');
-canvas.width = canvas.height = (qrSize + qrMargin * 2) * qrScale;
-const ctx = canvas.getContext('2d');
-ctx.fillStyle = '#fff';
-ctx.fillRect(0, 0, canvas.width, canvas.height);
-ctx.fillStyle = '#000';
-for (let row = 0; row < qrSize; row++)
-  for (let col = 0; col < qrSize; col++)
-    if (qr.isDark(row, col))
-      ctx.fillRect((col + qrMargin) * qrScale, (row + qrMargin) * qrScale, qrScale, qrScale);
-
-function activate() {
-  if (opened) return;
-  opened = true;
-  $('poster').hidden = true;
+for (let i = 0; i < 18; i++) {
+  const dot = document.createElement('i');
+  dot.style.setProperty('--x', `${(i * 37 + 11) % 100}%`);
+  dot.style.setProperty('--y', `${(i * 23 + 17) % 100}%`);
+  dot.style.setProperty('--delay', `${-(i % 7) * 1.3}s`);
+  dot.style.setProperty('--duration', `${14 + (i % 9)}s`);
+  $('atmosphere').append(dot);
 }
-function elapsedPosition() {
-  return clamp(startedFrom + (performance.now() - startedAt) / 1000, 0, DURATION);
+function resize() {
+  const mobile = innerWidth <= 700;
+  const scale = mobile
+    ? clamp((innerHeight * 0.53) / 482, 0.47, 0.88)
+    : clamp((innerHeight * 0.65) / 482, 0.72, 1.36);
+  $('stage').style.setProperty('--phone-scale', String(scale));
+  requestFrame();
 }
-function updateControls() {
-  document.body.classList.toggle('playing', playing);
-  $('play').setAttribute(
-    'aria-label',
-    playing ? 'Pause film' : position >= DURATION ? 'Replay film' : 'Play film',
-  );
-  $('seek').value = String(position);
-  $('seek').style.setProperty('--seek', `${(position / DURATION) * 100}%`);
-  $('seek').setAttribute('aria-valuetext', `${format(position)} of ${format(DURATION)}`);
-  setText('current-time', format(position));
-  $('ended').hidden = position < DURATION;
-  $('previous').disabled = position <= 0;
-  $('next').disabled = activeScene >= scenes.length - 1;
+function impact() {
+  if (!effects) return;
+  $('stage').classList.remove('is-impact');
+  requestAnimationFrame(() => $('stage').classList.add('is-impact'));
 }
-
-function render() {
-  const index = Math.max(
-    0,
-    scenes.findIndex((scene) => position < scene.end),
-  );
-  const current = position >= DURATION ? scenes.length - 1 : index;
-  const scene = scenes[current];
-  const local = clamp(position - scene.start, 0, scene.end - scene.start);
-  const progress = local / (scene.end - scene.start);
-  if (current !== activeScene) {
-    activeScene = current;
-    $('stage').dataset.scene = scene.key;
-    setText('scene-index', `${String(current + 1).padStart(2, '0')} / 09`);
-    setText('scene-category', scene.category);
-    setText('eyebrow', scene.eyebrow);
-    $('scene-title').innerHTML = scene.title;
-    setText('explanation', scene.copy);
-    setText('chapter-name', scene.name);
-    document
-      .querySelectorAll('[data-chapter]')
-      .forEach((button, i) => button.setAttribute('aria-current', String(i === current)));
-    if (opened) setText('announcement', scene.name);
-  }
-  if (playing && sound && lastSoundScene !== current) {
-    playSound(scene.key);
-    lastSoundScene = current;
-  }
-  const entry = !effects || snapPose ? 1 : ease(local / 0.85);
-  const exit =
-    current === scenes.length - 1 || !effects || snapPose
-      ? 1
-      : clamp((scene.end - position) / 0.45);
+function fire(id, kind) {
+  if (milestones.has(id)) return;
+  milestones.add(id);
+  sound.cue(kind);
+  if (['reveal', 'connect', 'finish'].includes(kind)) impact();
+}
+function select(scene, now) {
+  if (current === scene.key) return;
+  current = scene.key;
+  sceneStarted = now;
+  milestones = new Set();
+  $('stage').dataset.scene = scene.key;
+  setText('eyebrow', scene.eyebrow);
+  $('scene-title').innerHTML = scene.title;
+  setText('explanation', scene.copy);
+  setText('announcement', `${scene.name}. ${scene.copy}`);
+  $('scroll-hint').hidden = intro || scene.key === 'finale';
+  $('site-credit').hidden = scene.key !== 'finale';
+  if (scene.key === 'group') drawQr();
+  if (scene.key === 'reveal') fire('build', 'build');
+  else if (scene.key === 'finish' || scene.key === 'finale') fire('arrival', 'finish');
+  else if (scene.key !== 'original') fire('arrival', 'transition');
+}
+function renderScene(scene, local, scrollDrift = 0) {
+  const entry = effects ? ease(local / 0.95) : 1;
   $('stage').style.setProperty('--entry', String(entry));
-  $('stage').style.setProperty('--visibility', String(entry * exit));
-  $('stage').style.setProperty('--p', String(progress));
-
+  $('stage').style.setProperty('--visibility', String(entry));
+  $('stage').style.setProperty('--scroll-drift', String(effects ? scrollDrift : 0));
+  if (scene.key === 'reveal' && local >= 1) fire('impact', 'reveal');
+  if (scene.key === 'original' && local >= 2) fire('old-cue', 'tick');
+  if (scene.key === 'interface') {
+    const modeIndex = local >= 6 ? 0 : Math.floor(local / 2) % 3;
+    document
+      .querySelectorAll('.mock-mode')
+      .forEach((el, i) => el.classList.toggle('selected', i === modeIndex));
+    const note = document.querySelector('.mock-mode-note');
+    const values = [
+      ['15–90s', '05:00'],
+      ['10–45s', '03:00'],
+      ['30–120s', '08:00'],
+    ][modeIndex];
+    note.replaceChildren(
+      document.createTextNode(`${values[0]} cue intervals `),
+      Object.assign(document.createElement('span'), { textContent: `PANIC AT ${values[1]}` }),
+    );
+    if (local >= 2) fire('mode-1', 'tick');
+    if (local >= 4) fire('mode-2', 'tick');
+  }
+  if (scene.key === 'rules')
+    for (let i = 0; i < 4; i++) if (local >= 1.4 * (i + 1)) fire(`field-${i}`, 'tick');
+  if (scene.key === 'group' && local >= 2.2) fire('connected', 'connect');
+  if (scene.key === 'timer') {
+    if (local >= 4) fire('hunt', 'hunt');
+    if (local >= 7) fire('reveal-cue', 'cue');
+    if (local >= 8) fire('recovery', 'recover');
+  }
+  if (scene.key === 'panic') {
+    if (local >= 1) fire('panic-entry', 'panic');
+    if (local >= 4) fire('panic-beat', 'cue');
+  }
   if (scene.key === 'original')
-    $('stage').style.setProperty('--old-timer', String(ease((local - 5) / 0.7)));
+    $('stage').style.setProperty('--old-timer', String(ease((local - 2) / 0.7)));
   if (scene.key === 'reveal') {
     $('stage').style.setProperty(
       '--reveal-old',
@@ -300,205 +300,178 @@ function render() {
     $('graph-dot').setAttribute('cy', String(y));
     $('graph-interval').innerHTML = `${interval.toFixed(1)}<span>s</span>`;
   }
-  updateControls();
 }
-
-function tick() {
-  if (!playing) return;
-  position = elapsedPosition();
-  render();
-  if (position >= DURATION) {
-    playing = false;
-    updateControls();
-    return;
-  }
-  frame = requestAnimationFrame(tick);
+function requestFrame() {
+  if (frame === null && entered && !suspended) frame = requestAnimationFrame(tick);
 }
-function play() {
-  activate();
-  if (position >= DURATION) position = 0;
-  playing = true;
-  snapPose = false;
-  startedFrom = position;
-  startedAt = performance.now();
-  if (sound && audioContext?.state === 'suspended') audioContext.resume().catch(() => {});
-  cancelAnimationFrame(frame);
-  tick();
-}
-function pause() {
-  if (playing) position = elapsedPosition();
-  playing = false;
-  cancelAnimationFrame(frame);
+function tick(now) {
   frame = null;
-  audioContext?.suspend().catch(() => {});
-  render();
-}
-function seek(value) {
-  position = clamp(Number(value) || 0, 0, DURATION);
-  startedFrom = position;
-  startedAt = performance.now();
-  snapPose = !playing;
-  lastSoundScene = scenes.findIndex((scene) => position < scene.end);
-  render();
-  if (playing && position >= DURATION) pause();
-}
-function restart() {
-  activate();
-  position = 0;
-  lastSoundScene = -1;
-  play();
-}
-function togglePlay() {
-  playing ? pause() : play();
-}
-function closeChapters() {
-  $('chapter-list').hidden = true;
-  $('chapters').setAttribute('aria-expanded', 'false');
-}
-function previous() {
-  activate();
-  const index =
-    position - scenes[activeScene].start > 2 ? activeScene : Math.max(0, activeScene - 1);
-  seek(scenes[index].start + 0.85);
-}
-function next() {
-  activate();
-  seek(scenes[Math.min(scenes.length - 1, activeScene + 1)].start + 0.85);
-}
-
-async function toggleSound() {
-  sound = !sound;
-  if (sound) {
-    try {
-      const Context = window.AudioContext || window.webkitAudioContext;
-      if (!Context) throw new Error('Audio unavailable');
-      audioContext ||= new Context();
-      await audioContext.resume();
-      if (playing) playSound(scenes[activeScene].key);
-    } catch {
-      sound = false;
-      setText('announcement', 'Sound effects are unavailable in this browser.');
+  if (!entered || suspended) return;
+  let scene,
+    local,
+    drift = 0;
+  if (intro) {
+    const elapsed = (now - introStarted) / 1000;
+    if (elapsed < 4) {
+      scene = scenes[0];
+      local = elapsed;
+    } else if (elapsed < 9) {
+      scene = scenes[1];
+      local = elapsed - 4;
+    } else {
+      intro = false;
+      document.body.classList.remove('is-intro');
+      document.body.classList.add('is-exploring');
+      document.body.dataset.phase = 'explore';
+      scene = story[0];
+      local = 0;
+      $('scroll-hint').hidden = false;
     }
-  } else audioContext?.suspend().catch(() => {});
-  $('sound').setAttribute('aria-pressed', String(sound));
-  setText('sound', sound ? 'Sound on' : 'Sound off');
+  }
+  if (!intro) {
+    const height = $('stage').getBoundingClientRect().height;
+    const progress = clamp(scrollY / height, 0, story.length - 1);
+    const index = Math.round(progress);
+    scene = story[index];
+    drift = (progress - index) * 20;
+    local = current === scene.key ? (now - sceneStarted) / 1000 : 0;
+    lastScroll = progress;
+  }
+  select(scene, now);
+  const duration = scene.end - scene.start;
+  local = clamp(local, 0, duration);
+  pointer.x += (pointer.targetX - pointer.x) * 0.08;
+  pointer.y += (pointer.targetY - pointer.y) * 0.08;
+  $('stage').style.setProperty('--pointer-x', String(effects ? pointer.x : 0));
+  $('stage').style.setProperty('--pointer-y', String(effects ? pointer.y : 0));
+  renderScene(scene, local, drift);
+  const moving =
+    Math.abs(pointer.x - pointer.targetX) + Math.abs(pointer.y - pointer.targetY) > 0.005;
+  if (intro || local < duration || moving) requestFrame();
 }
-function playSound(kind) {
-  if (!audioContext || audioContext.state !== 'running' || !sound) return;
-  const notes =
-    kind === 'reveal'
-      ? [82, 123, 164, 246]
-      : kind === 'finale'
-        ? [220, 330, 440]
-        : kind === 'panic'
-          ? [110, 165]
-          : [330];
-  notes.forEach((frequency, i) => {
-    const oscillator = audioContext.createOscillator(),
-      gain = audioContext.createGain();
-    const at = audioContext.currentTime + i * 0.09;
-    oscillator.type = 'triangle';
-    oscillator.frequency.setValueAtTime(frequency, at);
-    oscillator.frequency.exponentialRampToValueAtTime(frequency * 0.7, at + 0.3);
-    gain.gain.setValueAtTime(0, at);
-    gain.gain.linearRampToValueAtTime(0.065, at + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.001, at + 0.4);
-    oscillator.connect(gain);
-    gain.connect(audioContext.destination);
-    oscillator.start(at);
-    oscillator.stop(at + 0.42);
-    oscillator.onended = () => {
-      oscillator.disconnect();
-      gain.disconnect();
-    };
+function revealGate(resume = false) {
+  $('entry').classList.remove('is-opening');
+  $('entry').inert = false;
+  $('entry').hidden = false;
+  $('experience').inert = true;
+  document.body.classList.add('is-gated');
+  if (resume) {
+    $('entry-title').innerHTML = 'Continue the <span>upgrade.</span>';
+    setText('enter', 'Continue ↗');
+    setText('entry-note', 'Tap to resume sound.');
+  }
+  $('enter').focus({ preventScroll: true });
+}
+function enter() {
+  if (entering) return;
+  entering = true;
+  const resumed = entered;
+  const activation = sound.activate();
+  entered = true;
+  suspended = false;
+  $('entry').classList.add('is-opening');
+  $('entry').inert = true;
+  $('experience').inert = false;
+  setTimeout(() => {
+    if ($('entry').classList.contains('is-opening')) $('entry').hidden = true;
+  }, 700);
+  document.body.classList.remove('is-gated');
+  document.querySelector('.site-masthead').removeAttribute('aria-hidden');
+  if (!resumed) {
+    scrollTo(0, 0);
+    intro = true;
+    introStarted = performance.now();
+    document.body.classList.add('is-intro');
+    document.body.dataset.phase = 'intro';
+  } else {
+    const delta = performance.now() - frozenAt;
+    introStarted += delta;
+    sceneStarted += delta;
+  }
+  requestFrame();
+  activation.then((ready) => {
+    entering = false;
+    if (ready && document.visibilityState === 'visible') {
+      if (!resumed) sound.cue('enter');
+      document.body.dataset.audio = 'on';
+    } else if (document.visibilityState === 'visible' && $('music').error) {
+      document.body.dataset.audio = 'unavailable';
+      setText('announcement', 'Background music could not load. The reveal is still available.');
+    } else if (document.visibilityState === 'visible') {
+      suspended = true;
+      frozenAt = performance.now();
+      sound.suspend();
+      revealGate(true);
+    }
   });
 }
-function updateEffects() {
-  document.body.classList.toggle('no-effects', !effects);
-  $('effects').setAttribute('aria-pressed', String(effects));
-  setText('effects', effects ? 'Effects on' : 'Effects off');
-  render();
-}
-async function fullscreen() {
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await $('player').requestFullscreen();
-  } catch {
-    setText('announcement', 'Fullscreen is unavailable in this browser.');
-  }
-}
-$('watch').addEventListener('click', play);
-$('play').addEventListener('click', togglePlay);
-$('restart').addEventListener('click', restart);
-$('replay-final').addEventListener('click', restart);
-$('previous').addEventListener('click', previous);
-$('next').addEventListener('click', next);
-$('seek').addEventListener('input', (event) => {
-  activate();
-  seek(event.target.value);
-});
-$('sound').addEventListener('click', toggleSound);
-$('effects').addEventListener('click', () => {
-  effects = !effects;
-  updateEffects();
-});
-$('fullscreen').addEventListener('click', fullscreen);
-if (!$('player').requestFullscreen) $('fullscreen').hidden = true;
-document.addEventListener('fullscreenchange', () =>
-  $('fullscreen').setAttribute(
-    'aria-label',
-    document.fullscreenElement ? 'Exit fullscreen' : 'Enter fullscreen',
-  ),
+$('enter').addEventListener('click', enter);
+window.addEventListener(
+  'scroll',
+  () => {
+    if (!intro) requestFrame();
+  },
+  { passive: true },
 );
-$('chapters').addEventListener('click', () => {
-  const open = $('chapter-list').hidden;
-  $('chapter-list').hidden = !open;
-  $('chapters').setAttribute('aria-expanded', String(open));
+window.addEventListener('resize', resize, { passive: true });
+window.addEventListener(
+  'pointermove',
+  (event) => {
+    if (event.pointerType === 'touch' || !effects) return;
+    pointer.targetX = (event.clientX / innerWidth - 0.5) * 2;
+    pointer.targetY = (event.clientY / innerHeight - 0.5) * 2;
+    requestFrame();
+  },
+  { passive: true },
+);
+window.addEventListener('pointerout', (event) => {
+  if (!event.relatedTarget) {
+    pointer.targetX = 0;
+    pointer.targetY = 0;
+    requestFrame();
+  }
 });
-document.addEventListener('click', (event) => {
-  if (!event.target.closest('#chapter-list,#chapters')) closeChapters();
-});
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') {
-    closeChapters();
+document.querySelector('.finale-links a').addEventListener('pointerenter', () => sound.cue('tick'));
+document.querySelector('.finale-links a').addEventListener('click', () => sound.suspend());
+function suspend() {
+  if (!entered || suspended) return;
+  suspended = true;
+  frozenAt = performance.now();
+  cancelAnimationFrame(frame);
+  frame = null;
+  sound.suspend();
+}
+async function resume() {
+  if (!entered || !suspended) return;
+  const resumed = await sound.activate();
+  if (document.visibilityState !== 'visible') {
+    sound.suspend();
     return;
   }
-  if (
-    event.altKey ||
-    event.ctrlKey ||
-    event.metaKey ||
-    event.target.closest('input,button,a,summary')
-  )
+  if (!resumed) {
+    revealGate(true);
     return;
-  if (event.code === 'Space') {
-    event.preventDefault();
-    togglePlay();
   }
-  if (event.key === 'ArrowRight') {
-    event.preventDefault();
-    activate();
-    seek(position + 5);
-  }
-  if (event.key === 'ArrowLeft') {
-    event.preventDefault();
-    activate();
-    seek(position - 5);
-  }
-  if (event.key.toLowerCase() === 'm') toggleSound();
-  if (event.key.toLowerCase() === 'f') fullscreen();
-});
-$('notes').addEventListener('toggle', () => {
-  if ($('notes').open && playing) pause();
-});
+  const delta = performance.now() - frozenAt;
+  introStarted += delta;
+  sceneStarted += delta;
+  suspended = false;
+  requestFrame();
+}
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden' && playing) pause();
+  if (document.visibilityState === 'hidden') suspend();
+  else resume();
 });
-window.addEventListener('pagehide', () => {
-  if (playing) pause();
-  audioContext?.suspend().catch(() => {});
+window.addEventListener('pagehide', suspend);
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) resume();
 });
-motionPreference.addEventListener('change', (event) => {
+media.addEventListener('change', (event) => {
   effects = !event.matches;
-  updateEffects();
+  document.body.classList.toggle('no-effects', !effects);
+  requestFrame();
 });
-updateEffects();
+document.body.classList.toggle('no-effects', !effects);
+document.body.dataset.phase = 'ready';
+document.body.dataset.audio = 'ready';
+resize();

@@ -7,383 +7,387 @@
     <meta name="robots" content="noindex, nofollow, noarchive" />
     <meta
       name="description"
-      content="An animated walkthrough of the upgrade from Hunted to Hunted 2."
+      content="Experience the reveal of Hunted 2, from the original interface to the upgrade."
     />
-    <title>Hunted → Hunted 2 · The upgrade</title>
+    <title>Hunted 2 · The reveal</title>
     <link rel="icon" href="../assets/icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="film.css" />
-    <script type="module" src="film.js"></script>
+    <link rel="stylesheet" href="film.css?v=3" />
+    <script type="module" src="film.js?v=3"></script>
   </head>
-  <body>
-    <header class="film-header">
+  <body class="is-gated">
+    <header class="site-masthead" aria-hidden="true">
       <span class="wordmark">HUNTED<span>2</span><i aria-hidden="true">✛</i></span
-      ><span class="edition">THE UPGRADE <span class="header-rule"></span> 01:20</span>
+      ><span class="masthead-note">THE UPGRADE</span>
     </header>
-    <main>
-      <div class="player" id="player" aria-label="Hunted 2 upgrade film">
-        <div class="stage" id="stage" data-scene="original">
-          <div class="grid" aria-hidden="true"></div>
-          <div class="glow" aria-hidden="true"></div>
-          <div class="frame-corner c1" aria-hidden="true"></div>
-          <div class="frame-corner c2" aria-hidden="true"></div>
-          <div class="frame-corner c3" aria-hidden="true"></div>
-          <div class="frame-corner c4" aria-hidden="true"></div>
-          <div class="scene-meta">
-            <span id="scene-index">01 / 09</span><span id="scene-category">THE ORIGINAL</span>
-          </div>
-          <div class="scene-copy">
-            <p class="eyebrow" id="eyebrow">HUNTED / ORIGINAL</p>
-            <h1 id="scene-title">This is where<br />it started.</h1>
-            <p class="explanation" id="explanation">
-              Choose a hunter. Roll an interval. Hide until your phone gives you away.
-            </p>
-            <div class="copy-rule" aria-hidden="true"><span></span></div>
+    <main id="experience" inert>
+      <div class="stage" id="stage" data-scene="original">
+        <div class="grid" aria-hidden="true"></div>
+        <div class="glow" aria-hidden="true"></div>
+        <div class="atmosphere" id="atmosphere" aria-hidden="true"></div>
+        <div class="reveal-wave" aria-hidden="true"></div>
+        <div class="scene-copy" aria-hidden="true">
+          <p class="eyebrow" id="eyebrow">HUNTED / ORIGINAL</p>
+          <h1 id="scene-title">This is where<br />it started.</h1>
+          <p class="explanation" id="explanation">
+            Choose a hunter. Roll an interval. Hide until your phone gives you away.
+          </p>
+          <div class="copy-rule"><span></span></div>
+        </div>
+        <div class="visual" id="visual">
+          <div class="orbit o1"></div>
+          <div class="orbit o2"></div>
+          <div class="orbit-cross">+</div>
+          <div class="device legacy-device" data-visual="original">
+            <div class="phone-shell">
+              <div class="phone-speaker"></div>
+              <div class="phone-screen legacy-screen">
+                <div class="legacy-status">
+                  <span>Cue not tested</span><span>Wake lock idle</span>
+                </div>
+                <div class="legacy-home">
+                  <p>LIVE PHONE HIDE-AND-SEEK</p>
+                  <img src="assets/legacy-logo.png" alt="" width="446" height="446" />
+                  <div class="legacy-action amber">Host New Game</div>
+                  <div class="legacy-action moss">Join Game</div>
+                  <div class="legacy-action ghost">Quick Rules</div>
+                </div>
+                <div class="legacy-timer">
+                  <img src="assets/legacy-logo.png" alt="" width="446" height="446" /><span
+                    >PREY TIMER</span
+                  ><strong>00:30</strong>
+                  <p>Ready</p>
+                  <div class="legacy-action amber">Start</div>
+                  <div class="legacy-action red">HOLD IF ELIMINATED</div>
+                </div>
+                <small class="legacy-credit">created by Sam Gilliot</small>
+              </div>
+            </div>
+            <span class="device-label">HUNTED / ORIGINAL INTERFACE</span>
           </div>
 
-          <div class="visual" id="visual">
-            <div class="orbit o1"></div>
-            <div class="orbit o2"></div>
-            <div class="orbit-cross">+</div>
-            <div class="device legacy-device" data-visual="original">
-              <div class="phone-shell">
-                <div class="phone-speaker"></div>
-                <div class="phone-screen legacy-screen">
-                  <div class="legacy-status">
-                    <span>Cue not tested</span><span>Wake lock idle</span>
+          <div class="reveal-visual" data-visual="reveal">
+            <div class="reveal-ring"></div>
+            <div class="reveal-line"></div>
+            <div class="reveal-old">HUNTED</div>
+            <div class="reveal-brand">HUNTED<span>2</span></div>
+            <div class="reveal-sub">THE NEXT VERSION</div>
+            <div class="reveal-specs">
+              <span>NEW INTERFACE</span><span>NEW CONTROLS</span><span>SAME GAME</span>
+            </div>
+          </div>
+
+          <div class="device home-device" data-visual="interface">
+            <div class="phone-shell">
+              <div class="phone-speaker"></div>
+              <div class="phone-screen new-screen">
+                <div class="mock-header">
+                  <b>HUNTED<span>2</span></b
+                  ><span>Rules <i>☷</i></span>
+                </div>
+                <div class="mock-intro">
+                  <strong>HUNTED <em>2</em></strong>
+                  <p>Hide-and-seek with timed sound cues<br />on each prey's phone.</p>
+                  <span>4+ PLAYERS <i>1 HUNTER</i></span>
+                </div>
+                <div class="mock-console">
+                  <h3>Game setup</h3>
+                  <span class="micro">GAME MODE</span>
+                  <div class="mock-modes">
+                    <div class="mock-mode selected"><i>⊕</i>Classic</div>
+                    <div class="mock-mode"><i>ϟ</i>Blitz</div>
+                    <div class="mock-mode"><i>⋈</i>Endurance</div>
                   </div>
-                  <div class="legacy-home">
-                    <p>LIVE PHONE HIDE-AND-SEEK</p>
-                    <img src="assets/legacy-logo.png" alt="" width="446" height="446" />
-                    <div class="legacy-action amber">Host New Game</div>
-                    <div class="legacy-action moss">Join Game</div>
-                    <div class="legacy-action ghost">Quick Rules</div>
+                  <p class="mock-mode-note">15–90s cue intervals <span>PANIC AT 05:00</span></p>
+                  <div class="mock-details">▸ Game settings</div>
+                  <span class="micro">YOUR ROLE</span>
+                  <div class="mock-role filled">
+                    <b>✛</b><span>Set up a hunt<small>Choose a hunter from your group.</small></span
+                    ><i>↗</i>
                   </div>
-                  <div class="legacy-timer">
-                    <img src="assets/legacy-logo.png" alt="" width="446" height="446" /><span
-                      >PREY TIMER</span
-                    ><strong>00:30</strong>
-                    <p>Ready</p>
-                    <div class="legacy-action amber">Start</div>
-                    <div class="legacy-action red">HOLD IF ELIMINATED</div>
+                  <div class="mock-role">
+                    <b>◉</b><span>Play as prey<small>Set your sound cue interval.</small></span
+                    ><i>↗</i>
                   </div>
-                  <small class="legacy-credit">created by Sam Gilliot</small>
                 </div>
               </div>
-              <span class="device-label">HUNTED / ORIGINAL INTERFACE</span>
             </div>
+            <span class="device-label">HUNTED 2 / REBUILT INTERFACE</span>
+          </div>
 
-            <div class="reveal-visual" data-visual="reveal">
-              <div class="reveal-ring"></div>
-              <div class="reveal-line"></div>
-              <div class="reveal-old">HUNTED</div>
-              <div class="reveal-brand">HUNTED<span>2</span></div>
-              <div class="reveal-sub">THE NEXT VERSION</div>
-              <div class="reveal-specs">
-                <span>NEW INTERFACE</span><span>NEW CONTROLS</span><span>SAME GAME</span>
-              </div>
-            </div>
-
-            <div class="device home-device" data-visual="interface">
+          <div class="rules-visual" data-visual="rules">
+            <div class="rule-orbit"></div>
+            <div class="device rules-device">
               <div class="phone-shell">
                 <div class="phone-speaker"></div>
-                <div class="phone-screen new-screen">
+                <div class="phone-screen new-screen rules-screen">
                   <div class="mock-header">
                     <b>HUNTED<span>2</span></b
-                    ><span>Rules <i>☷</i></span>
+                    ><span>Game setup</span>
                   </div>
-                  <div class="mock-intro">
-                    <strong>HUNTED <em>2</em></strong>
-                    <p>Hide-and-seek with timed sound cues<br />on each prey's phone.</p>
-                    <span>4+ PLAYERS <i>1 HUNTER</i></span>
+                  <h3>Game settings</h3>
+                  <div class="mock-input" data-field="0">
+                    <span>Hiding time</span><b><span id="demo-hide">30</span><small>SEC</small></b>
                   </div>
-                  <div class="mock-console">
-                    <h3>Game setup</h3>
-                    <span class="micro">GAME MODE</span>
-                    <div class="mock-modes">
-                      <div class="mock-mode selected"><i>⊕</i>Classic</div>
-                      <div class="mock-mode"><i>ϟ</i>Blitz</div>
-                      <div class="mock-mode"><i>⋈</i>Endurance</div>
-                    </div>
-                    <p class="mock-mode-note">15–90s cue intervals <span>PANIC AT 05:00</span></p>
-                    <div class="mock-details">▸ Game settings</div>
-                    <span class="micro">YOUR ROLE</span>
-                    <div class="mock-role filled">
-                      <b>✛</b
-                      ><span>Set up a hunt<small>Choose a hunter from your group.</small></span
-                      ><i>↗</i>
-                    </div>
-                    <div class="mock-role">
-                      <b>◉</b><span>Play as prey<small>Set your sound cue interval.</small></span
-                      ><i>↗</i>
-                    </div>
+                  <div class="mock-input" data-field="1">
+                    <span>Cue interval range</span
+                    ><b><span id="demo-range">15–90</span><small>SEC</small></b>
                   </div>
+                  <div class="mock-input" data-field="2">
+                    <span>Panic starts</span
+                    ><b><span id="demo-panic">05:00</span><small>MIN</small></b>
+                  </div>
+                  <div class="mock-input" data-field="3">
+                    <span>Round deadline</span
+                    ><b><span id="demo-limit">OFF</span><small id="demo-limit-unit"></small></b>
+                  </div>
+                  <div class="mock-apply">Apply settings <span>✓</span></div>
                 </div>
               </div>
-              <span class="device-label">HUNTED 2 / REBUILT INTERFACE</span>
             </div>
+            <div class="floating-tag tag-a"><span class="tag-cross">+</span> YOUR RULES</div>
+            <div class="floating-tag tag-b"><strong>3</strong> MODES TO START FROM</div>
+          </div>
 
-            <div class="rules-visual" data-visual="rules">
-              <div class="rule-orbit"></div>
-              <div class="device rules-device">
-                <div class="phone-shell">
-                  <div class="phone-speaker"></div>
-                  <div class="phone-screen new-screen rules-screen">
-                    <div class="mock-header">
-                      <b>HUNTED<span>2</span></b
-                      ><span>Game setup</span>
-                    </div>
-                    <h3>Game settings</h3>
-                    <div class="mock-input" data-field="0">
-                      <span>Hiding time</span
-                      ><b><span id="demo-hide">30</span><small>SEC</small></b>
-                    </div>
-                    <div class="mock-input" data-field="1">
-                      <span>Cue interval range</span
-                      ><b><span id="demo-range">15–90</span><small>SEC</small></b>
-                    </div>
-                    <div class="mock-input" data-field="2">
-                      <span>Panic starts</span
-                      ><b><span id="demo-panic">05:00</span><small>MIN</small></b>
-                    </div>
-                    <div class="mock-input" data-field="3">
-                      <span>Round deadline</span
-                      ><b><span id="demo-limit">OFF</span><small id="demo-limit-unit"></small></b>
-                    </div>
-                    <div class="mock-apply">Apply settings <span>✓</span></div>
+          <div class="group-visual" data-visual="group">
+            <div class="connecting-line l1"></div>
+            <div class="connecting-line l2"></div>
+            <div class="mini-phone mp-left">
+              <b>PREY 01</b>
+              <div class="mini-check">✓</div>
+              <strong>Ready</strong><span class="demo-start-time">20:30:00</span
+              ><small>SHARED START</small>
+            </div>
+            <div class="device qr-device">
+              <div class="phone-shell">
+                <div class="phone-speaker"></div>
+                <div class="phone-screen new-screen qr-screen">
+                  <div class="mock-header">
+                    <b>HUNTED<span>2</span></b
+                    ><span>Share setup</span>
                   </div>
+                  <h3>Share setup</h3>
+                  <canvas id="demo-qr" aria-hidden="true"></canvas>
+                  <p>45s to hide · 20–60s cues<br />Panic 04:00 · Limit 10:00</p>
+                  <div class="shared-time">
+                    <span>SHARED START</span><b class="demo-start-time">20:30:00</b>
+                  </div>
+                  <div class="mock-apply">Copy link <span>↗</span></div>
                 </div>
               </div>
-              <div class="floating-tag tag-a"><span class="tag-cross">+</span> YOUR RULES</div>
-              <div class="floating-tag tag-b"><strong>3</strong> MODES TO START FROM</div>
             </div>
-
-            <div class="group-visual" data-visual="group">
-              <div class="connecting-line l1"></div>
-              <div class="connecting-line l2"></div>
-              <div class="mini-phone mp-left">
-                <b>PREY 01</b>
-                <div class="mini-check">✓</div>
-                <strong>Ready</strong><span class="demo-start-time">20:30:00</span
-                ><small>SHARED START</small>
-              </div>
-              <div class="device qr-device">
-                <div class="phone-shell">
-                  <div class="phone-speaker"></div>
-                  <div class="phone-screen new-screen qr-screen">
-                    <div class="mock-header">
-                      <b>HUNTED<span>2</span></b
-                      ><span>Share setup</span>
-                    </div>
-                    <h3>Share setup</h3>
-                    <canvas id="demo-qr" aria-hidden="true"></canvas>
-                    <p>45s to hide · 20–60s cues<br />Panic 04:00 · Limit 10:00</p>
-                    <div class="shared-time">
-                      <span>SHARED START</span><b class="demo-start-time">20:30:00</b>
-                    </div>
-                    <div class="mock-apply">Copy link <span>↗</span></div>
-                  </div>
-                </div>
-              </div>
-              <div class="mini-phone mp-right">
-                <b>PREY 02</b>
-                <div class="mini-check">✓</div>
-                <strong>Ready</strong><span class="demo-start-time">20:30:00</span
-                ><small>SHARED START</small>
-              </div>
-            </div>
-
-            <div class="timer-visual" data-visual="timer">
-              <div class="device timer-device">
-                <div class="phone-shell">
-                  <div class="phone-speaker"></div>
-                  <div class="phone-screen new-screen timer-screen">
-                    <div class="mock-header">
-                      <b>HUNTED<span>2</span></b
-                      ><span>Classic · Custom</span>
-                    </div>
-                    <div class="mock-phase" id="demo-phase">HIDING PHASE</div>
-                    <div class="mock-timer">
-                      <span id="demo-timer-label">HIDE FOR</span
-                      ><strong id="demo-countdown">00:45</strong>
-                      <div class="mock-progress"><i id="demo-progress"></i></div>
-                    </div>
-                    <div class="mock-stats">
-                      <div>SURVIVED<b id="demo-elapsed">00:00</b></div>
-                      <div>CUES SENT<b id="demo-cues">00</b></div>
-                    </div>
-                    <div class="mock-device-status">
-                      <span>● SOUND READY</span><span>● SCREEN AWAKE</span>
-                    </div>
-                    <div class="mock-caught">I've been caught <b>×</b></div>
-                    <div class="mock-recovery" id="demo-recovery">
-                      ↻ Timer restored after reload
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="haptic-visual">
-                <span class="haptic-bar"></span><span class="haptic-bar"></span
-                ><span class="haptic-bar"></span><span class="haptic-bar"></span
-                ><span class="haptic-bar"></span>
-                <p>DISTINCT PHASE VIBRATIONS</p>
-              </div>
-            </div>
-
-            <div class="panic-visual" data-visual="panic">
-              <div class="graph-header">
-                <span>CUE INTERVAL</span><strong id="graph-interval">22.0<span>s</span></strong>
-              </div>
-              <svg class="pacing-graph" viewBox="0 0 640 330">
-                <g class="graph-grid">
-                  <path
-                    d="M60 40H600M60 100H600M60 160H600M60 220H600M60 280H600M60 40V280M180 40V280M420 40V280M600 40V280"
-                  />
-                </g>
-                <text x="18" y="48">22s</text>
-                <text x="25" y="279">0s</text>
-                <path class="old-curve" d="M60 40V270L600 276" />
-                <text class="old-graph-label" x="74" y="234">ORIGINAL: ABRUPT CHANGE</text>
-                <path class="new-curve" id="new-curve" pathLength="1" d="M60 40L180 268L600 276" />
-                <circle class="graph-dot" id="graph-dot" cx="60" cy="40" r="6" />
-                <text x="60" y="316" text-anchor="middle">PANIC START</text>
-                <text x="180" y="316" text-anchor="middle">+2 MIN</text>
-                <text x="600" y="316" text-anchor="middle">+9 MIN</text>
-              </svg>
-              <div class="graph-legend">
-                <span><i></i> HUNTED 2: GRADUAL RAMP</span
-                ><span class="graph-floor">MINIMUM 0.4s</span>
-              </div>
-              <div class="panic-footnote">
-                Example: Classic mode with a 30-second starting interval.
-              </div>
-            </div>
-
-            <div class="finish-visual" data-visual="finish">
-              <div class="finish-halo"></div>
-              <div class="device finish-device">
-                <div class="phone-shell">
-                  <div class="phone-speaker"></div>
-                  <div class="phone-screen new-screen finish-screen">
-                    <div class="mock-header">
-                      <b>HUNTED<span>2</span></b
-                      ><span>Results</span>
-                    </div>
-                    <div class="finish-check">✓</div>
-                    <h3>You won</h3>
-                    <p>Round time limit reached.</p>
-                    <div class="mock-result">
-                      <div>TIME SURVIVED<strong>10:00</strong></div>
-                      <div>CUES SENT<strong>24</strong></div>
-                    </div>
-                    <div class="mock-best">NEW PERSONAL BEST / CUSTOM</div>
-                    <div class="mock-apply">Play again <span>↗</span></div>
-                  </div>
-                </div>
-              </div>
-              <div class="floating-tag finish-tag">
-                <span>DEADLINE REACHED</span><b>SURVIVORS WIN</b>
-              </div>
-            </div>
-
-            <div class="finale-visual" data-visual="finale">
-              <span class="finale-cross">✛</span>
-              <div class="finale-brand">HUNTED<span>2</span></div>
-              <div class="finale-chips">
-                <span>REBUILT</span><span>CONFIGURABLE</span><span>OFFLINE-READY</span>
-              </div>
-              <div class="finale-links">
-                <button id="replay-final" type="button">Replay ↻</button
-                ><a href="../" target="_blank" rel="noopener noreferrer">Play Hunted 2 ↗</a>
-              </div>
+            <div class="mini-phone mp-right">
+              <b>PREY 02</b>
+              <div class="mini-check">✓</div>
+              <strong>Ready</strong><span class="demo-start-time">20:30:00</span
+              ><small>SHARED START</small>
             </div>
           </div>
-          <span class="demo-label" id="demo-label">INTERFACE PREVIEW</span>
-          <div class="scene-wipe" aria-hidden="true"></div>
-          <div class="poster" id="poster">
-            <p class="eyebrow">HUNTED → HUNTED 2</p>
-            <h2>A whole<br />new <span>hunt.</span></h2>
-            <p class="poster-description">
-              The original interface. The reveal.<br />A walkthrough of what changed.
-            </p>
-            <button id="watch" class="watch" type="button">
-              <span class="play-triangle" aria-hidden="true"></span>Watch the upgrade
-              <small>01:20</small>
-            </button>
-            <p class="poster-note">Animated film · Optional sound effects</p>
-            <div class="poster-visual" aria-hidden="true">
-              <div class="poster-ring pr1"></div>
-              <div class="poster-ring pr2"></div>
-              <div class="poster-mark">H<span>2</span></div>
-              <div class="poster-arc"></div>
-              <span class="poster-before">HUNTED</span><span class="poster-after">HUNTED 2</span>
+
+          <div class="timer-visual" data-visual="timer">
+            <div class="device timer-device">
+              <div class="phone-shell">
+                <div class="phone-speaker"></div>
+                <div class="phone-screen new-screen timer-screen">
+                  <div class="mock-header">
+                    <b>HUNTED<span>2</span></b
+                    ><span>Classic · Custom</span>
+                  </div>
+                  <div class="mock-phase" id="demo-phase">HIDING PHASE</div>
+                  <div class="mock-timer">
+                    <span id="demo-timer-label">HIDE FOR</span
+                    ><strong id="demo-countdown">00:45</strong>
+                    <div class="mock-progress"><i id="demo-progress"></i></div>
+                  </div>
+                  <div class="mock-stats">
+                    <div>SURVIVED<b id="demo-elapsed">00:00</b></div>
+                    <div>CUES SENT<b id="demo-cues">00</b></div>
+                  </div>
+                  <div class="mock-device-status">
+                    <span>● SOUND READY</span><span>● SCREEN AWAKE</span>
+                  </div>
+                  <div class="mock-caught">I've been caught <b>×</b></div>
+                  <div class="mock-recovery" id="demo-recovery">↻ Timer restored after reload</div>
+                </div>
+              </div>
+            </div>
+            <div class="haptic-visual">
+              <span class="haptic-bar"></span><span class="haptic-bar"></span
+              ><span class="haptic-bar"></span><span class="haptic-bar"></span
+              ><span class="haptic-bar"></span>
+              <p>DISTINCT PHASE VIBRATIONS</p>
             </div>
           </div>
-          <div class="ended" id="ended" hidden><span>FILM COMPLETE</span></div>
+
+          <div class="panic-visual" data-visual="panic">
+            <div class="graph-header">
+              <span>CUE INTERVAL</span><strong id="graph-interval">22.0<span>s</span></strong>
+            </div>
+            <svg class="pacing-graph" viewBox="0 0 640 330">
+              <g class="graph-grid">
+                <path
+                  d="M60 40H600M60 100H600M60 160H600M60 220H600M60 280H600M60 40V280M180 40V280M420 40V280M600 40V280"
+                />
+              </g>
+              <text x="18" y="48">22s</text>
+              <text x="25" y="279">0s</text>
+              <path class="old-curve" d="M60 40V270L600 276" />
+              <text class="old-graph-label" x="74" y="234">ORIGINAL: ABRUPT CHANGE</text>
+              <path class="new-curve" id="new-curve" pathLength="1" d="M60 40L180 268L600 276" />
+              <circle class="graph-dot" id="graph-dot" cx="60" cy="40" r="6" />
+              <text x="60" y="316" text-anchor="middle">PANIC START</text>
+              <text x="180" y="316" text-anchor="middle">+2 MIN</text>
+              <text x="600" y="316" text-anchor="middle">+9 MIN</text>
+            </svg>
+            <div class="graph-legend">
+              <span><i></i> HUNTED 2: GRADUAL RAMP</span
+              ><span class="graph-floor">MINIMUM 0.4s</span>
+            </div>
+            <div class="panic-footnote">
+              Example: Classic mode with a 30-second starting interval.
+            </div>
+          </div>
+
+          <div class="finish-visual" data-visual="finish">
+            <div class="finish-halo"></div>
+            <div class="device finish-device">
+              <div class="phone-shell">
+                <div class="phone-speaker"></div>
+                <div class="phone-screen new-screen finish-screen">
+                  <div class="mock-header">
+                    <b>HUNTED<span>2</span></b
+                    ><span>Results</span>
+                  </div>
+                  <div class="finish-check">✓</div>
+                  <h3>You won</h3>
+                  <p>Round time limit reached.</p>
+                  <div class="mock-result">
+                    <div>TIME SURVIVED<strong>10:00</strong></div>
+                    <div>CUES SENT<strong>24</strong></div>
+                  </div>
+                  <div class="mock-best">NEW PERSONAL BEST / CUSTOM</div>
+                  <div class="mock-apply">Play again <span>↗</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="floating-tag finish-tag">
+              <span>DEADLINE REACHED</span><b>SURVIVORS WIN</b>
+            </div>
+          </div>
+
+          <div class="finale-visual" data-visual="finale">
+            <span class="finale-cross">✛</span>
+            <div class="finale-brand">HUNTED<span>2</span></div>
+            <div class="finale-chips">
+              <span>REBUILT</span><span>CONFIGURABLE</span><span>OFFLINE-READY</span>
+            </div>
+            <div class="finale-links">
+              <a href="../">Play Hunted 2 ↗</a>
+            </div>
+          </div>
         </div>
-        <div class="transport">
-          <div class="seek-row">
-            <span id="current-time">00:00</span
-            ><input
-              id="seek"
-              type="range"
-              min="0"
-              max="80"
-              step="0.1"
-              value="0"
-              aria-label="Playback position"
-            /><span>01:20</span>
-          </div>
-          <div class="control-row">
-            <div class="control-group">
-              <button id="play" type="button" aria-label="Play film">
-                <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M8 5l11 7-11 7z" /></svg
-                ><svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M7 5h4v14H7zM14 5h4v14h-4z" />
-                </svg></button
-              ><button id="restart" type="button" aria-label="Replay film">↻</button
-              ><button id="previous" type="button" aria-label="Previous chapter">←</button
-              ><button id="next" type="button" aria-label="Next chapter">→</button
-              ><span class="chapter-name" id="chapter-name">The original</span>
-            </div>
-            <div class="control-group right-controls">
-              <button id="sound" type="button" aria-pressed="false">Sound off</button
-              ><button id="effects" type="button" aria-pressed="true">Effects on</button
-              ><button
-                id="chapters"
-                type="button"
-                aria-expanded="false"
-                aria-controls="chapter-list"
-              >
-                Chapters <span>☷</span></button
-              ><button id="fullscreen" type="button" aria-label="Enter fullscreen">⛶</button>
-            </div>
-          </div>
-          <nav id="chapter-list" aria-label="Film chapters" hidden></nav>
+        <span class="demo-label">INTERFACE PREVIEW</span>
+        <div class="scene-wipe" aria-hidden="true"></div>
+        <div class="scroll-invitation" id="scroll-hint" hidden>
+          <span>SCROLL TO EXPLORE</span><i aria-hidden="true">↓</i>
         </div>
+        <p class="site-credit" id="site-credit" hidden>
+          Created by Sam Gilliot <span>Music: Ce Soir — Simone Zino</span>
+        </p>
       </div>
-      <div class="below-film">
-        <span>HUNTED 2 / THE UPGRADE</span>
-        <details id="notes">
-          <summary>Walkthrough & credits</summary>
-          <div id="transcript"></div>
-          <p class="credit-note">
-            Interface views are animated recreations of the original Hunted and Hunted 2. The
-            demonstrations do not run gameplay timers. Shared starts use device clocks; vibration
-            depends on device support. Created by Sam Gilliot. Original UI and logo:
-            <a href="https://github.com/crixppp/hunted" target="_blank" rel="noopener noreferrer"
-              >Hunted source</a
-            >. QR generation: Kazuhiko Arase, MIT licence.
+      <div class="story-scroll" id="story-scroll">
+        <section
+          class="story-step"
+          data-story="interface"
+          id="story-interface"
+          aria-label="A rebuilt interface"
+        >
+          <h2 class="sr-only">A rebuilt interface</h2>
+          <p class="sr-only">A cleaner setup, named hunter selection and three modes.</p>
+        </section>
+        <section
+          class="story-step"
+          data-story="rules"
+          id="story-rules"
+          aria-label="Your game settings"
+        >
+          <h2 class="sr-only">Your game settings</h2>
+          <p class="sr-only">Adjust hiding time, cue ranges, panic timing and a round deadline.</p>
+        </section>
+        <section
+          class="story-step"
+          data-story="group"
+          id="story-group"
+          aria-label="One setup, every phone"
+        >
+          <h2 class="sr-only">One setup, every phone</h2>
+          <p class="sr-only">Share rules and a scheduled start through a QR code or link.</p>
+        </section>
+        <section
+          class="story-step"
+          data-story="timer"
+          id="story-timer"
+          aria-label="A better hunt timer"
+        >
+          <h2 class="sr-only">A better hunt timer</h2>
+          <p class="sr-only">Hiding countdowns, phase vibrations and recovery after reloads.</p>
+        </section>
+        <section
+          class="story-step"
+          data-story="panic"
+          id="story-panic"
+          aria-label="Smoother panic pacing"
+        >
+          <h2 class="sr-only">Smoother panic pacing</h2>
+          <p class="sr-only">Cue intervals shorten gradually, without an abrupt jump.</p>
+        </section>
+        <section
+          class="story-step"
+          data-story="finish"
+          id="story-finish"
+          aria-label="Deadlines and results"
+        >
+          <h2 class="sr-only">Deadlines and results</h2>
+          <p class="sr-only">
+            Surviving prey win at the deadline. Each ruleset keeps separate records.
           </p>
-          <p class="keyboard-note">
-            Keyboard: Space play/pause · ←/→ seek 5s · M sound · F fullscreen
-          </p>
-        </details>
+        </section>
+        <section class="story-step" data-story="finale" id="story-finale" aria-label="Hunted 2">
+          <h2 class="sr-only">Hunted 2</h2>
+          <p class="sr-only">Rebuilt, configurable and offline-ready.</p>
+        </section>
       </div>
     </main>
-    <div class="sr-only" id="announcement" role="status" aria-live="polite"></div>
-    <noscript
-      ><p class="noscript">Enable JavaScript to play this animated walkthrough.</p></noscript
+    <section
+      class="entry-screen"
+      id="entry"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="entry-title"
     >
+      <div class="entry-grid" aria-hidden="true"></div>
+      <div class="entry-orbit" aria-hidden="true"></div>
+      <div class="entry-content">
+        <img
+          class="entry-legacy"
+          src="assets/legacy-logo.png"
+          alt="Hunted"
+          width="300"
+          height="150"
+        />
+        <p class="eyebrow">THE NEXT VERSION</p>
+        <h2 id="entry-title">The <span>upgrade.</span></h2>
+        <button id="enter" class="enter-button" type="button">
+          Enter <span aria-hidden="true">↗</span>
+        </button>
+        <p id="entry-note">Sound and haptics on.</p>
+        <p class="entry-error" id="entry-error" role="status" hidden></p>
+      </div>
+      <div class="entry-signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    </section>
+    <div hidden aria-hidden="true">
+      <audio id="music" preload="metadata" loop playsinline src="assets/ce-soir.m4a"></audio>
+    </div>
+    <div class="sr-only" id="announcement" role="status" aria-live="polite"></div>
+    <noscript><p class="noscript">Enable JavaScript to enter the Hunted 2 reveal.</p></noscript>
   </body>
 </html>
