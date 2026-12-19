@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="270" viewBox="0 0 1200 270" role="img" aria-labelledby="title description">
+  <title id="title">Experience the Hunted 2 upgrade</title>
+  <desc id="description">From the original Hunted to the remaster. Open the animated reveal with music, sound design and haptics.</desc>
+  <defs>
+    <linearGradient id="background">
+      <stop stop-color="#1d1010"/>
+      <stop offset=".5" stop-color="#11130f"/>
+      <stop offset="1" stop-color="#1c2b12"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="1198" height="268" rx="16" fill="url(#background)" stroke="#35412a"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <g font-family="monospace" font-size="10" letter-spacing="3">
+      <text x="44" y="43" fill="#b8847c">THE ORIGINAL</text>
+      <text x="700" y="43" fill="#b7ee75">THE REMASTER</text>
+    </g>
+    <text x="40" y="145" fill="#aa3a33" font-family="Impact, 'Arial Narrow', sans-serif" font-size="78" font-weight="900" letter-spacing="-2">HUNTED</text>
+    <g fill="none" stroke="#94af7e" stroke-width="2">
+      <circle cx="586" cy="119" r="30" stroke-opacity=".3"/>
+      <path d="M573 119h26m-10-10 10 10-10 10"/>
+    </g>
+    <text x="696" y="145" fill="#edf2e8" font-family="Impact, 'Arial Narrow', sans-serif" font-size="78" font-weight="900" letter-spacing="-2">HUNTED<tspan fill="#b7ee75"> 2</tspan></text>
+    <path d="M44 183h1112" stroke="#35412a"/>
+    <text x="44" y="226" fill="#acb8a2" font-size="17">Explore the upgrade. Music, motion, sound and haptics.</text>
+    <text x="1156" y="226" text-anchor="end" fill="#b7ee75" font-family="monospace" font-size="13">ENTER THE REVEAL ↗</text>
+  </g>
+</svg>
